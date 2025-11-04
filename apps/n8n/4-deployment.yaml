@@ -21,9 +21,9 @@ spec:
           name: http
         env:
         - name: N8N_HOST
-          value: "n8n.local"
+          value: "n8n.dgbi.ca"
         - name: WEBHOOK_URL
-          value: "http://n8n.local/"
+          value: "http://n8n.dgbi.ca"
         - name: GENERIC_TIMEZONE
           value: "America/Vancouver"
         - name: N8N_SECURE_COOKIE
