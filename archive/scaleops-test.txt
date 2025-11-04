@@ -1,0 +1,27 @@
+Here are the instructions: 
+Technical Interview Preparation
+The technical session will include two parts:
+1. Hands-on Troubleshooting (Practical Exercise):
+ We’ll work together to troubleshoot an issue related to one of our components. Using basic kubectl commands, you’ll investigate the problem and help identify the root cause. Please make sure you’re comfortable with:
+Checking pod and node status (kubectl get/describe)
+Reviewing logs and events
+Troubleshooting common issues (pods pending, CrashLoopBackOff, PVC not bound)
+2. High-Level Discussion on Kubernetes Resource Management:
+We’ll also discuss Kubernetes resource management and best practices. It would be helpful to review:
+Requests & limits for CPU and memory
+Storage basics (Persistent Volumes / Claims)
+Autoscaling (HPA, VPA)
+container, pod , deployment, node
+Preparation Resources
+To help you prepare, we’ve created a short prep sheet with example kubectl commands and a checklist of core concepts. Please review it before the interview.
+ScaleOps – Technical Interview Prep Guide
+:wrench: Kubernetes Hands-On Basics
+kubectl get pods -n <namespace> – list pods
+kubectl describe pod <pod-name> – see detailed pod info & events
+kubectl logs <pod-name> – view container logs
+kubectl exec -it <pod-name> -- sh – connect into a pod
+kubectl get nodes -o wide – check cluster nodes
+Common troubleshooting:
+Pending pod (no resources or PVC not bound)
+CrashLoopBackOff (misconfig or OOM)
+ImagePullBackOff (bad image or registry issue)

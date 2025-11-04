@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: introspect-ingress
+  namespace: introspect
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: introspect.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: introspect-service
+            port:
+              number: 80
+
+

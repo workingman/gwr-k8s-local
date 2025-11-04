@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: label-mismatch-pod
+  namespace: introspect
+spec:
+  nodeSelector:
+    disktype: ssd     # No nodes have this label!
+    gwr: bignose
+  containers:
+  - name: app
+    image: nginx
+

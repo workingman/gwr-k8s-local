@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: missing-test
+  namespace: introspect
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: missing-test
+  template:
+    metadata:
+      labels:
+        app: missing-test
+    spec:
+      containers:
+      - name: curl1
+        image: curlimages/curl
+        command: ["sh", "-c", "curl http://service || exit 1"]
+        resources:
+            limits:
+              memory: "32Mi"
+              cpu: "100m"      # Add this for completeness
+            requests:           # Add requests too
+              memory: "16Mi"
+              cpu: "50m"
+
