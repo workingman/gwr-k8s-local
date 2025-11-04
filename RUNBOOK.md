@@ -16,6 +16,7 @@ This document contains the complete procedure to recreate the `gwr-prod` Kuberne
 - **Architecture:** 4-node cluster
   - 1 control-plane node (with ingress port mappings)
   - 3 worker nodes
+- **LoadBalancer:** MetalLB (IP pool: 172.18.255.200-250)
 - **Ingress:** nginx-ingress-controller
 - **External Access:** Ports 80 and 443 mapped to localhost
 - **Persistent Storage:** Host path mount at `/Users/gwr/dev/k8s/persistent-storage` → `/mnt/data` in all nodes
@@ -36,7 +37,28 @@ This directory will be mounted into all cluster nodes, allowing applications to 
 kind create cluster --name gwr-prod --config kind-config.yaml
 ```
 
-### 2. Install ingress-nginx controller
+### 2. Install MetalLB (LoadBalancer support)
+
+```bash
+kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.14.8/config/manifests/metallb-native.yaml
+```
+
+Wait for MetalLB to be ready:
+
+```bash
+kubectl wait --namespace metallb-system \
+  --for=condition=ready pod \
+  --selector=app=metallb \
+  --timeout=90s
+```
+
+Apply MetalLB configuration:
+
+```bash
+kubectl apply -f metallb-config.yaml
+```
+
+### 3. Install ingress-nginx controller
 
 ```bash
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
@@ -86,9 +108,33 @@ nodes:
     containerPath: /mnt/data
 ```
 
+### metallb-config.yaml
+
+```yaml
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: example-pool
+  namespace: metallb-system
+spec:
+  addresses:
+  - 172.18.255.200-172.18.255.250
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: example-l2
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+  - example-pool
+```
+
+**Note:** The IP address pool (172.18.255.200-250) is within the kind Docker network range (172.18.0.0/16). This allows LoadBalancer services to receive external IPs that are accessible from your Mac.
+
 ## Verification
 
-After running the two commands above, verify the cluster is ready:
+After running the three commands above, verify the cluster is ready:
 
 ```bash
 # Check cluster context
@@ -99,13 +145,17 @@ kubectl config current-context
 kubectl get nodes
 # Should show: 4 nodes, all Ready
 
+# Check MetalLB is running
+kubectl get pods -n metallb-system
+# Should show: controller and speaker pods Running
+
 # Check ingress-nginx is running
 kubectl get pods -n ingress-nginx
 # Should show: ingress-nginx-controller pod Running
 
-# Check ingress-nginx service
-kubectl get svc -n ingress-nginx
-# Should show: ingress-nginx-controller service
+# Check ingress-nginx service has EXTERNAL-IP
+kubectl get svc -n ingress-nginx ingress-nginx-controller
+# Should show: EXTERNAL-IP from the MetalLB pool (e.g., 172.18.255.200)
 ```
 
 ## What Gets Created
@@ -131,15 +181,23 @@ kubectl get svc -n ingress-nginx
 - kube-proxy (DaemonSet)
 - local-path-provisioner (storage)
 
-### Ingress Components (Step 2)
+### MetalLB Components (Step 2)
+- metallb-controller (deployment in metallb-system namespace)
+- metallb-speaker (DaemonSet in metallb-system namespace)
+- IPAddressPool: 172.18.255.200-172.18.255.250
+- L2Advertisement for ARP-based load balancing
+
+### Ingress Components (Step 3)
 - ingress-nginx-controller (deployment in ingress-nginx namespace)
-- ingress-nginx-controller service
+- ingress-nginx-controller service (LoadBalancer with MetalLB IP)
 - Webhook admission controllers
 
 ## Access
 
 - **kubectl:** Automatically configured via kubeconfig
 - **Ingress:** http://localhost (port 80) and https://localhost (port 443)
+- **LoadBalancer Services:** Accessible via assigned MetalLB IPs (e.g., http://172.18.255.200)
+  - These IPs are only accessible from your Mac (same Docker network as kind nodes)
 
 ## Persistent Storage
 
