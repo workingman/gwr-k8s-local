@@ -42,6 +42,34 @@ kind create cluster --name gwr-prod --config kind-config.yaml
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
 ```
 
+Wait for ingress-nginx to be ready:
+
+```bash
+kubectl wait --namespace ingress-nginx \
+  --for=condition=ready pod \
+  --selector=app.kubernetes.io/component=controller \
+  --timeout=90s
+```
+
+Ensure ingress-nginx runs on control-plane node (required for extraPortMappings to work):
+
+```bash
+kubectl patch deployment -n ingress-nginx ingress-nginx-controller \
+  --type='json' \
+  -p='[{"op": "add", "path": "/spec/template/spec/nodeSelector", "value": {"ingress-ready": "true"}}]'
+```
+
+**Why this is needed:** The extraPortMappings in kind-config.yaml only forward `localhost:80/443` to the control-plane node. The ingress-nginx pod must run on that node (which has the `ingress-ready=true` label) to receive traffic from your Mac.
+
+Wait for the patched deployment to be ready:
+
+```bash
+kubectl wait --namespace ingress-nginx \
+  --for=condition=ready pod \
+  --selector=app.kubernetes.io/component=controller \
+  --timeout=90s
+```
+
 That's it! The cluster infrastructure is now ready.
 
 ## Configuration Files
