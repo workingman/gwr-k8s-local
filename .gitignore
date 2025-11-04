@@ -1,6 +1,9 @@
 # Claude Code settings
 .claude/
 
+# Persistent storage (application data, not configuration)
+persistent-storage/
+
 # OS files
 .DS_Store
 *.swp

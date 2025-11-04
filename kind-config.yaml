@@ -5,8 +5,11 @@ networking:
   serviceSubnet: "10.96.0.0/12"
 nodes:
 - role: control-plane
+  extraMounts:
+  - hostPath: /Users/gwr/dev/k8s/persistent-storage
+    containerPath: /mnt/data
   kubeadmConfigPatches:
-  - | 
+  - |
     kind: InitConfiguration
     nodeRegistration:
       kubeletExtraArgs:
@@ -19,5 +22,14 @@ nodes:
     hostPort: 443
     protocol: TCP
 - role: worker
+  extraMounts:
+  - hostPath: /Users/gwr/dev/k8s/persistent-storage
+    containerPath: /mnt/data
 - role: worker
+  extraMounts:
+  - hostPath: /Users/gwr/dev/k8s/persistent-storage
+    containerPath: /mnt/data
 - role: worker
+  extraMounts:
+  - hostPath: /Users/gwr/dev/k8s/persistent-storage
+    containerPath: /mnt/data
