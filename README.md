@@ -9,9 +9,6 @@ See [RUNBOOK.md](RUNBOOK.md) for complete cluster recreation procedures.
 **TL;DR:**
 ```bash
 kind create cluster --name gwr-prod --config kind-config.yaml
-kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.14.8/config/manifests/metallb-native.yaml
-kubectl wait --namespace metallb-system --for=condition=ready pod --selector=app=metallb --timeout=90s
-kubectl apply -f metallb-config.yaml
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
 ```
 
@@ -30,7 +27,6 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main
 
 - **Name:** gwr-prod
 - **Nodes:** 4 (1 control-plane + 3 workers)
-- **LoadBalancer:** MetalLB (IP pool: 172.18.255.200-250)
 - **Ingress:** nginx-ingress-controller
 - **Access:** http://localhost and https://localhost
 - **Persistent Storage:** Host path mount for application data
