@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stress-test-controller
+  namespace: practice
+  labels:
+    app: stress-test-controller
+spec:
+  type: ClusterIP
+  selector:
+    app: stress-test-controller
+  ports:
+  - port: 80
+    targetPort: 3000
+    protocol: TCP
+    name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stress-test-worker
+  namespace: practice
+  labels:
+    app: stress-test-worker
+spec:
+  type: ClusterIP
+  selector:
+    app: stress-test-worker
+  ports:
+  - port: 3000
+    targetPort: 3000
+    protocol: TCP
+    name: http
