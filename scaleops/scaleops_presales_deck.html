@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>ScaleOps Discovery Deck</title>
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: radial-gradient(
+          circle at 20% 20%,
+          #1c2c4c 0%,
+          #0f172a 45%,
+          #050914 100%
+        );
+        --accent: #45e0ff;
+        --muted: #7685a5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Space Grotesk", "Segoe UI", system-ui, -apple-system,
+          BlinkMacSystemFont, sans-serif;
+        background: var(--bg);
+        color: #f5f7ff;
+        scroll-behavior: smooth;
+      }
+
+      .deck {
+        height: 100vh;
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+      }
+
+      section {
+        min-height: 100vh;
+        padding: 4rem 8vw;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        scroll-snap-align: start;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      h1 {
+        font-size: clamp(2.5rem, 6vw, 4rem);
+      }
+
+      h2 {
+        font-size: clamp(2rem, 5vw, 3rem);
+      }
+
+      p,
+      li,
+      blockquote {
+        margin: 0;
+        font-size: clamp(1rem, 2vw, 1.25rem);
+        color: var(--muted);
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 0.85rem;
+      }
+
+      li::before {
+        content: "—";
+        color: var(--accent);
+        margin-right: 0.8rem;
+      }
+
+      blockquote {
+        font-size: clamp(1.2rem, 3vw, 1.5rem);
+        font-style: italic;
+        color: #d3ddff;
+        border-left: 4px solid var(--accent);
+        padding-left: 1rem;
+      }
+
+      .tagline {
+        text-transform: uppercase;
+        letter-spacing: 0.4em;
+        font-size: 0.85rem;
+        color: var(--accent);
+      }
+
+      .nav-hint {
+        position: fixed;
+        bottom: 1.25rem;
+        right: 1.25rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 768px) {
+        section {
+          padding: 3rem 8vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="deck">
+      <section>
+        <p class="tagline">ScaleOps Discovery</p>
+        <h1>Presales Conversation Deck</h1>
+        <p>Set the stage, align on stakes, co-create the path forward.</p>
+        <ul>
+          <li>Discovery → Value → Financials → Action</li>
+          <li>Minimal copy to keep attention on the dialogue</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tagline">Slide 1</p>
+        <h2>Discovery · Ground Truth</h2>
+        <blockquote>
+          “Developers overprovision to stay safe, and ops inherits the cleanup.”
+          — Maxar engineering leader
+        </blockquote>
+        <ul>
+          <li>Where does this pattern surface in your teams?</li>
+          <li>How do you capture the cost of that safety buffer today?</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tagline">Slide 2</p>
+        <h2>Discovery · Peak Season Stress</h2>
+        <ul>
+          <li>Black Friday is looming — which services keep you awake?</li>
+          <li>How are dev + ops sharing on-call load before and after the rush?</li>
+          <li>What burn-out signals are you already seeing?</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tagline">Slide 3</p>
+        <h2>ScaleOps Snapshot</h2>
+        <ul>
+          <li>Policy-driven automation for node, pod, and replica rightsizing</li>
+          <li>Continuous cost + performance telemetry fed back to teams</li>
+          <li>Guardrails that keep developers shipping fast without sprawl</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tagline">Slide 4</p>
+        <h2>Value Proposition</h2>
+        <ul>
+          <li>Unify capacity, cost, and reliability conversations with shared data</li>
+          <li>Replace firefighting with proactive optimization playbooks</li>
+          <li>Give execs live visibility into spend vs. service health</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tagline">Slide 5</p>
+        <h2>Financial Justification · Efficiency Levers</h2>
+        <ul>
+          <li>20–40% reclaim on idle or over-sized nodes in the first quarter</li>
+          <li>Spot + rightsizing policies reduce blended $/pod-hour</li>
+          <li>Automated scale-downs shrink night/weekend spend without risk</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tagline">Slide 6</p>
+        <h2>Financial Justification · Back-of-Napkin</h2>
+        <ul>
+          <li>Example: $5M annual K8s infra → 25% waste = $1.25M target</li>
+          <li>ScaleOps subscription < cost of one FTE who would chase the same waste</li>
+          <li>Payback modeled in < 2 quarters with conservative adoption</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tagline">Slide 7</p>
+        <h2>Call to Action</h2>
+        <ul>
+          <li>Confirm discovery takeaways + target workloads this week</li>
+          <li>Schedule architecture + data deep dive with ops + finance</li>
+          <li>Launch pilot before peak week to de-risk Black Friday</li>
+        </ul>
+      </section>
+    </div>
+    <div class="nav-hint">Scroll · PgDn · Space</div>
+  </body>
+</html>

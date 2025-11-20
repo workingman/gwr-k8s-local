@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: stress-test-ingress
+  namespace: practice
+  # Platform-independent ingress using nginx-ingress-controller
+  # Works on both kind and GKE (requires nginx-ingress-controller installed)
+  # All apps share the single nginx-ingress LoadBalancer (~$18/month total)
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: stress-test.local  # Change to real domain or use /etc/hosts for local testing
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: stress-test-controller
+            port:
+              number: 80

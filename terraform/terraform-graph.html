@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terraform Resource Graph - GKE Cluster</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1, h2 {
+            color: #7b42bc;
+        }
+        .diagram-container {
+            background: white;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .info-box {
+            background: #f3e5f5;
+            border-left: 4px solid #7b42bc;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .resource-card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #7b42bc;
+        }
+        .resource-card h3 {
+            margin-top: 0;
+            color: #7b42bc;
+        }
+        .attribute {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .attribute:last-child {
+            border-bottom: none;
+        }
+        .attr-name {
+            font-weight: 600;
+            color: #666;
+        }
+        .attr-value {
+            font-family: 'Monaco', 'Courier New', monospace;
+            color: #1a73e8;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #7b42bc;
+            color: white;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        code {
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .badge-variable {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        .badge-computed {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .badge-depends {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔷 Terraform Resource Dependency Graph</h1>
+    <p><strong>Configuration:</strong> GKE Cluster Infrastructure for dgbi-projects</p>
+
+    <div class="info-box">
+        <h3>📋 Terraform Files</h3>
+        <ul>
+            <li><code>provider.tf</code> - Google Cloud provider and Terraform version</li>
+            <li><code>variables.tf</code> - Input variables (7 variables)</li>
+            <li><code>main.tf</code> - Resources (4 resources)</li>
+            <li><code>outputs.tf</code> - Output values (8 outputs)</li>
+        </ul>
+    </div>
+
+    <h2>1. Complete Resource Dependency Graph</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph Inputs["📥 Input Variables (variables.tf)"]
+        var_project["var.project_id<br/>dgbi-projects"]
+        var_region["var.region<br/>northamerica-northeast1"]
+        var_cluster["var.cluster_name<br/>gwr-prod-gke"]
+        var_node_count["var.node_count<br/>1"]
+        var_min["var.min_node_count<br/>0"]
+        var_max["var.max_node_count<br/>3"]
+        var_machine["var.machine_type<br/>e2-micro"]
+        var_disk["var.disk_size_gb<br/>10"]
+    end
+
+    subgraph Resources["🔷 Resources (main.tf)"]
+        vpc["google_compute_network.vpc<br/>Name: gwr-prod-gke-vpc<br/>Auto-create subnets: false"]
+
+        subnet["google_compute_subnetwork.subnet<br/>Name: gwr-prod-gke-subnet<br/>Primary: 10.0.0.0/24<br/>Secondary: pods (10.244.0.0/16)<br/>Secondary: services (10.96.0.0/16)"]
+
+        cluster["google_container_cluster.primary<br/>Name: gwr-prod-gke<br/>Location: northamerica-northeast1-a<br/>Monitoring: enabled<br/>HPA: enabled<br/>Workload Identity: enabled"]
+
+        nodepool["google_container_node_pool.primary_nodes<br/>Name: gwr-prod-gke-node-pool<br/>Machine: e2-micro Spot<br/>Autoscaling: 0-3<br/>Auto-repair: true<br/>Auto-upgrade: true"]
+    end
+
+    subgraph Outputs["📤 Outputs (outputs.tf)"]
+        out_name["cluster_name"]
+        out_endpoint["cluster_endpoint"]
+        out_location["cluster_location"]
+        out_cmd["get_credentials_command"]
+    end
+
+    var_cluster -->|name| vpc
+    var_cluster -->|name| subnet
+    var_cluster -->|name| cluster
+    var_cluster -->|name| nodepool
+    var_region -->|location| subnet
+    var_region -->|location| cluster
+    var_project -->|project| cluster
+    var_node_count -->|initial_node_count| nodepool
+    var_min -->|min_node_count| nodepool
+    var_max -->|max_node_count| nodepool
+    var_machine -->|machine_type| nodepool
+    var_disk -->|disk_size_gb| nodepool
+
+    vpc -->|network_id| subnet
+    vpc -->|network_name| cluster
+    subnet -->|subnet_name| cluster
+    subnet -->|secondary_ranges| cluster
+    cluster -->|location| nodepool
+    cluster -->|name| nodepool
+
+    cluster -->|attributes| out_name
+    cluster -->|attributes| out_endpoint
+    cluster -->|attributes| out_location
+    cluster -->|attributes| out_cmd
+
+    style Inputs fill:#e3f2fd
+    style Resources fill:#f3e5f5
+    style Outputs fill:#e8f5e9
+    style vpc fill:#ce93d8
+    style subnet fill:#ba68c8
+    style cluster fill:#ab47bc
+    style nodepool fill:#9c27b0
+        </div>
+    </div>
+
+    <h2>2. Resource Creation Order</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph LR
+    Start["🚀 terraform apply"] --> Phase1["<b>Phase 1: Network</b><br/>google_compute_network.vpc"]
+
+    Phase1 --> Phase2["<b>Phase 2: Subnet</b><br/>google_compute_subnetwork.subnet<br/>(depends on VPC)"]
+
+    Phase2 --> Phase3["<b>Phase 3: GKE Cluster</b><br/>google_container_cluster.primary<br/>(depends on VPC + Subnet)"]
+
+    Phase3 --> Phase4["<b>Phase 4: Node Pool</b><br/>google_container_node_pool.primary_nodes<br/>(depends on Cluster)"]
+
+    Phase4 --> Complete["✅ Complete<br/>~5-10 minutes"]
+
+    style Phase1 fill:#ce93d8
+    style Phase2 fill:#ba68c8
+    style Phase3 fill:#ab47bc
+    style Phase4 fill:#9c27b0
+    style Complete fill:#81c784
+        </div>
+    </div>
+
+    <div class="info-box">
+        <h3>⏱️ Timing Breakdown</h3>
+        <ul>
+            <li><strong>Phase 1 (VPC):</strong> ~30 seconds</li>
+            <li><strong>Phase 2 (Subnet):</strong> ~30 seconds</li>
+            <li><strong>Phase 3 (GKE Cluster):</strong> ~4-6 minutes (longest)</li>
+            <li><strong>Phase 4 (Node Pool):</strong> ~2-3 minutes</li>
+            <li><strong>Total:</strong> ~5-10 minutes</li>
+        </ul>
+    </div>
+
+    <h2>3. Resource Details</h2>
+
+    <div class="resource-card">
+        <h3>🔷 google_compute_network.vpc</h3>
+        <p><strong>Purpose:</strong> Creates a custom VPC network for the GKE cluster</p>
+
+        <div class="attribute">
+            <div class="attr-name">Resource Type</div>
+            <div class="attr-value">google_compute_network</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Terraform ID</div>
+            <div class="attr-value">google_compute_network.vpc</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Name</div>
+            <div class="attr-value">${var.cluster_name}-vpc → gwr-prod-gke-vpc</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Auto-create Subnets</div>
+            <div class="attr-value">false (custom subnets only)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Dependencies</div>
+            <div class="attr-value">None (created first)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Used By</div>
+            <div class="attr-value">subnet, cluster</div>
+        </div>
+    </div>
+
+    <div class="resource-card">
+        <h3>🔷 google_compute_subnetwork.subnet</h3>
+        <p><strong>Purpose:</strong> Creates a subnet with secondary IP ranges for pods and services</p>
+
+        <div class="attribute">
+            <div class="attr-name">Resource Type</div>
+            <div class="attr-value">google_compute_subnetwork</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Terraform ID</div>
+            <div class="attr-value">google_compute_subnetwork.subnet</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Name</div>
+            <div class="attr-value">${var.cluster_name}-subnet → gwr-prod-gke-subnet</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Region</div>
+            <div class="attr-value">${var.region} → northamerica-northeast1</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Primary IP Range</div>
+            <div class="attr-value">10.0.0.0/24 (node IPs)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Secondary Range: pods</div>
+            <div class="attr-value">10.244.0.0/16 (pod IPs)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Secondary Range: services</div>
+            <div class="attr-value">10.96.0.0/16 (ClusterIP IPs)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Dependencies</div>
+            <div class="attr-value">google_compute_network.vpc</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Used By</div>
+            <div class="attr-value">cluster</div>
+        </div>
+    </div>
+
+    <div class="resource-card">
+        <h3>🔷 google_container_cluster.primary</h3>
+        <p><strong>Purpose:</strong> Creates the GKE cluster control plane</p>
+
+        <div class="attribute">
+            <div class="attr-name">Resource Type</div>
+            <div class="attr-value">google_container_cluster</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Terraform ID</div>
+            <div class="attr-value">google_container_cluster.primary</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Name</div>
+            <div class="attr-value">${var.cluster_name} → gwr-prod-gke</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Location</div>
+            <div class="attr-value">${var.region}-a → northamerica-northeast1-a (zonal)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Network</div>
+            <div class="attr-value">google_compute_network.vpc.name</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Subnetwork</div>
+            <div class="attr-value">google_compute_subnetwork.subnet.name</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Pod IP Range</div>
+            <div class="attr-value">pods (from subnet secondary range)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Service IP Range</div>
+            <div class="attr-value">services (from subnet secondary range)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Default Node Pool</div>
+            <div class="attr-value">remove_default_node_pool = true</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Workload Identity</div>
+            <div class="attr-value">Enabled (${var.project_id}.svc.id.goog)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Monitoring</div>
+            <div class="attr-value">SYSTEM_COMPONENTS + Managed Prometheus</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Logging</div>
+            <div class="attr-value">SYSTEM_COMPONENTS + WORKLOADS</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">HTTP Load Balancing</div>
+            <div class="attr-value">Enabled (for Ingress)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">HPA</div>
+            <div class="attr-value">Enabled</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Maintenance Window</div>
+            <div class="attr-value">Daily at 03:00</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Dependencies</div>
+            <div class="attr-value">vpc, subnet</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Used By</div>
+            <div class="attr-value">nodepool, outputs</div>
+        </div>
+    </div>
+
+    <div class="resource-card">
+        <h3>🔷 google_container_node_pool.primary_nodes</h3>
+        <p><strong>Purpose:</strong> Creates a managed node pool with autoscaling</p>
+
+        <div class="attribute">
+            <div class="attr-name">Resource Type</div>
+            <div class="attr-value">google_container_node_pool</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Terraform ID</div>
+            <div class="attr-value">google_container_node_pool.primary_nodes</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Name</div>
+            <div class="attr-value">${var.cluster_name}-node-pool → gwr-prod-gke-node-pool</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Cluster</div>
+            <div class="attr-value">google_container_cluster.primary.name</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Location</div>
+            <div class="attr-value">google_container_cluster.primary.location</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Initial Node Count</div>
+            <div class="attr-value">${var.node_count} → 1</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Min Nodes (Autoscaling)</div>
+            <div class="attr-value">${var.min_node_count} → 0</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Max Nodes (Autoscaling)</div>
+            <div class="attr-value">${var.max_node_count} → 3</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Machine Type</div>
+            <div class="attr-value">${var.machine_type} → e2-micro</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Disk Size</div>
+            <div class="attr-value">${var.disk_size_gb} GB → 10 GB</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Disk Type</div>
+            <div class="attr-value">pd-standard (HDD)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Spot VMs</div>
+            <div class="attr-value">true (up to 91% cheaper)</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Auto-repair</div>
+            <div class="attr-value">true</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Auto-upgrade</div>
+            <div class="attr-value">true</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Labels</div>
+            <div class="attr-value">environment=dev, managed_by=terraform</div>
+        </div>
+        <div class="attribute">
+            <div class="attr-name">Dependencies</div>
+            <div class="attr-value">cluster</div>
+        </div>
+    </div>
+
+    <h2>4. Variables (Input Configuration)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Variable</th>
+                <th>Type</th>
+                <th>Default</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>project_id</code></td>
+                <td>string</td>
+                <td>"dgbi-projects"</td>
+                <td>GCP Project ID</td>
+            </tr>
+            <tr>
+                <td><code>region</code></td>
+                <td>string</td>
+                <td>"northamerica-northeast1"</td>
+                <td>GCP region (Montreal)</td>
+            </tr>
+            <tr>
+                <td><code>cluster_name</code></td>
+                <td>string</td>
+                <td>"gwr-prod-gke"</td>
+                <td>Name of the GKE cluster</td>
+            </tr>
+            <tr>
+                <td><code>node_count</code></td>
+                <td>number</td>
+                <td>1</td>
+                <td>Initial number of nodes</td>
+            </tr>
+            <tr>
+                <td><code>min_node_count</code></td>
+                <td>number</td>
+                <td>0</td>
+                <td>Minimum nodes for autoscaling</td>
+            </tr>
+            <tr>
+                <td><code>max_node_count</code></td>
+                <td>number</td>
+                <td>3</td>
+                <td>Maximum nodes for autoscaling</td>
+            </tr>
+            <tr>
+                <td><code>machine_type</code></td>
+                <td>string</td>
+                <td>"e2-micro"</td>
+                <td>VM machine type (cheapest)</td>
+            </tr>
+            <tr>
+                <td><code>disk_size_gb</code></td>
+                <td>number</td>
+                <td>10</td>
+                <td>Boot disk size per node (minimum)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="info-box">
+        <h3>💡 Customizing Variables</h3>
+        <p>Override defaults with a <code>terraform.tfvars</code> file:</p>
+        <pre style="background: #263238; color: #aed581; padding: 15px; border-radius: 4px; overflow-x: auto;">
+project_id     = "dgbi-projects"
+cluster_name   = "my-cluster"
+node_count     = 2
+max_node_count = 5
+machine_type   = "e2-small"  # More powerful
+        </pre>
+        <p>Or override on command line:</p>
+        <pre style="background: #263238; color: #aed581; padding: 15px; border-radius: 4px; overflow-x: auto;">
+terraform apply -var="node_count=2" -var="machine_type=e2-small"
+        </pre>
+    </div>
+
+    <h2>5. Outputs (Generated Values)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Output</th>
+                <th>Description</th>
+                <th>Example Value</th>
+                <th>Sensitive</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>cluster_name</code></td>
+                <td>GKE cluster name</td>
+                <td>gwr-prod-gke</td>
+                <td>No</td>
+            </tr>
+            <tr>
+                <td><code>cluster_endpoint</code></td>
+                <td>GKE API server endpoint</td>
+                <td>34.95.x.x</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td><code>cluster_location</code></td>
+                <td>GKE cluster zone</td>
+                <td>northamerica-northeast1-a</td>
+                <td>No</td>
+            </tr>
+            <tr>
+                <td><code>project_id</code></td>
+                <td>GCP project ID</td>
+                <td>dgbi-projects</td>
+                <td>No</td>
+            </tr>
+            <tr>
+                <td><code>region</code></td>
+                <td>GCP region</td>
+                <td>northamerica-northeast1</td>
+                <td>No</td>
+            </tr>
+            <tr>
+                <td><code>network_name</code></td>
+                <td>VPC network name</td>
+                <td>gwr-prod-gke-vpc</td>
+                <td>No</td>
+            </tr>
+            <tr>
+                <td><code>subnet_name</code></td>
+                <td>Subnet name</td>
+                <td>gwr-prod-gke-subnet</td>
+                <td>No</td>
+            </tr>
+            <tr>
+                <td><code>get_credentials_command</code></td>
+                <td>Command to configure kubectl</td>
+                <td>gcloud container clusters get-credentials...</td>
+                <td>No</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="info-box">
+        <h3>🔍 Viewing Outputs</h3>
+        <pre style="background: #263238; color: #aed581; padding: 15px; border-radius: 4px; overflow-x: auto;">
+# View all outputs
+terraform output
+
+# View specific output
+terraform output cluster_name
+
+# View sensitive output
+terraform output cluster_endpoint
+
+# Get raw value (no quotes)
+terraform output -raw get_credentials_command
+
+# Export to JSON
+terraform output -json
+        </pre>
+    </div>
+
+    <h2>6. Terraform State Flow</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph Init["🔧 terraform init"]
+        Download["Download provider:<br/>hashicorp/google ~> 5.0"]
+        Lock["Create .terraform.lock.hcl"]
+        TFDir["Create .terraform/ directory"]
+    end
+
+    subgraph Plan["📋 terraform plan"]
+        Read["Read .tf files"]
+        Vars["Load variables"]
+        State["Read terraform.tfstate<br/>(if exists)"]
+        API["Query GCP API<br/>(current state)"]
+        Diff["Calculate diff:<br/>create/update/destroy"]
+        Preview["Show preview"]
+    end
+
+    subgraph Apply["✅ terraform apply"]
+        Confirm["User confirms"]
+        Create1["Create VPC"]
+        Create2["Create Subnet"]
+        Create3["Create Cluster<br/>(~5 min)"]
+        Create4["Create Node Pool<br/>(~2 min)"]
+        UpdateState["Update terraform.tfstate"]
+        ShowOutputs["Display outputs"]
+    end
+
+    subgraph Destroy["💥 terraform destroy"]
+        ConfirmDestroy["User confirms"]
+        Delete4["Delete Node Pool"]
+        Delete3["Delete Cluster"]
+        Delete2["Delete Subnet"]
+        Delete1["Delete VPC"]
+        ClearState["Clear terraform.tfstate"]
+    end
+
+    Init --> Plan
+    Plan --> Apply
+    Apply --> Destroy
+
+    style Init fill:#e3f2fd
+    style Plan fill:#fff3e0
+    style Apply fill:#c8e6c9
+    style Destroy fill:#ffcdd2
+        </div>
+    </div>
+
+    <h2>7. Resource Attributes & References</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Reference</th>
+                <th>Attribute</th>
+                <th>Used By</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td rowspan="2"><code>google_compute_network.vpc</code></td>
+                <td><code>.id</code></td>
+                <td>subnet</td>
+                <td>Link subnet to VPC</td>
+            </tr>
+            <tr>
+                <td><code>.name</code></td>
+                <td>cluster</td>
+                <td>Specify network for cluster</td>
+            </tr>
+            <tr>
+                <td rowspan="2"><code>google_compute_subnetwork.subnet</code></td>
+                <td><code>.name</code></td>
+                <td>cluster</td>
+                <td>Specify subnet for cluster nodes</td>
+            </tr>
+            <tr>
+                <td><code>.secondary_ip_range</code></td>
+                <td>cluster</td>
+                <td>Pod and service IP allocation</td>
+            </tr>
+            <tr>
+                <td rowspan="4"><code>google_container_cluster.primary</code></td>
+                <td><code>.name</code></td>
+                <td>nodepool, outputs</td>
+                <td>Reference cluster</td>
+            </tr>
+            <tr>
+                <td><code>.location</code></td>
+                <td>nodepool, outputs</td>
+                <td>Node pool must be in same location</td>
+            </tr>
+            <tr>
+                <td><code>.endpoint</code></td>
+                <td>outputs</td>
+                <td>API server endpoint (sensitive)</td>
+            </tr>
+            <tr>
+                <td><code>.master_auth</code></td>
+                <td>kubectl</td>
+                <td>Authentication credentials</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>8. Terraform Commands Reference</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Command</th>
+                <th>Purpose</th>
+                <th>When to Use</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>terraform init</code></td>
+                <td>Initialize working directory</td>
+                <td>First time, or after adding providers</td>
+            </tr>
+            <tr>
+                <td><code>terraform validate</code></td>
+                <td>Check syntax and internal consistency</td>
+                <td>After editing .tf files</td>
+            </tr>
+            <tr>
+                <td><code>terraform fmt</code></td>
+                <td>Format .tf files consistently</td>
+                <td>Before committing</td>
+            </tr>
+            <tr>
+                <td><code>terraform plan</code></td>
+                <td>Preview changes without applying</td>
+                <td>Before apply, to check changes</td>
+            </tr>
+            <tr>
+                <td><code>terraform apply</code></td>
+                <td>Create or update infrastructure</td>
+                <td>To deploy changes</td>
+            </tr>
+            <tr>
+                <td><code>terraform destroy</code></td>
+                <td>Delete all managed resources</td>
+                <td>To tear down completely</td>
+            </tr>
+            <tr>
+                <td><code>terraform output</code></td>
+                <td>Show output values</td>
+                <td>After apply, to get credentials command</td>
+            </tr>
+            <tr>
+                <td><code>terraform show</code></td>
+                <td>Show current state</td>
+                <td>To inspect deployed resources</td>
+            </tr>
+            <tr>
+                <td><code>terraform state list</code></td>
+                <td>List resources in state</td>
+                <td>To see what's managed</td>
+            </tr>
+            <tr>
+                <td><code>terraform graph</code></td>
+                <td>Generate dependency graph (DOT format)</td>
+                <td>To visualize dependencies</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>9. State Management</h2>
+
+    <div class="diagram-container">
+        <div class="mermaid">
+graph LR
+    subgraph Local["💻 Local State"]
+        TFState["terraform.tfstate<br/>(JSON file)<br/>Contains resource IDs,<br/>attributes, metadata"]
+        TFBackup["terraform.tfstate.backup<br/>(Previous version)"]
+    end
+
+    subgraph GCP["☁️ Google Cloud"]
+        ActualResources["Actual Resources<br/>VPC, Subnet,<br/>Cluster, Nodes"]
+    end
+
+    TFState -.->|"terraform plan:<br/>Compare"| ActualResources
+    TFState -->|"terraform apply:<br/>Update"| ActualResources
+    ActualResources -.->|"API queries"| TFState
+
+    style TFState fill:#ffecb3
+    style ActualResources fill:#c8e6c9
+        </div>
+    </div>
+
+    <div class="info-box">
+        <h3>⚠️ State File Warning</h3>
+        <ul>
+            <li><strong>Critical:</strong> <code>terraform.tfstate</code> contains sensitive data (cluster endpoints, credentials)</li>
+            <li><strong>Never commit:</strong> Already in <code>.gitignore</code></li>
+            <li><strong>Backup:</strong> Terraform keeps <code>.tfstate.backup</code> automatically</li>
+            <li><strong>For teams:</strong> Use remote state (GCS bucket, Terraform Cloud)</li>
+            <li><strong>Loss recovery:</strong> If lost, run <code>terraform import</code> for each resource</li>
+        </ul>
+    </div>
+
+    <h2>10. Dependency Chain Summary</h2>
+
+    <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    Start["📝 Variables<br/>(user input)"] --> VPC["1️⃣ VPC<br/>30 sec"]
+    VPC --> Subnet["2️⃣ Subnet<br/>30 sec"]
+    Subnet --> Cluster["3️⃣ GKE Cluster<br/>4-6 min"]
+    Cluster --> NodePool["4️⃣ Node Pool<br/>2-3 min"]
+    NodePool --> Outputs["📤 Outputs<br/>(computed)"]
+
+    VPC -.->|network_id| Subnet
+    VPC -.->|network_name| Cluster
+    Subnet -.->|subnet_name| Cluster
+    Subnet -.->|secondary_ranges| Cluster
+    Cluster -.->|location| NodePool
+    Cluster -.->|name| NodePool
+    Cluster -.->|attributes| Outputs
+
+    style Start fill:#e3f2fd
+    style VPC fill:#ce93d8
+    style Subnet fill:#ba68c8
+    style Cluster fill:#ab47bc
+    style NodePool fill:#9c27b0
+    style Outputs fill:#81c784
+        </div>
+    </div>
+
+    <div class="resource-card">
+        <h3>📊 Total Resources Summary</h3>
+        <ul>
+            <li><strong>Variables:</strong> 7 input variables</li>
+            <li><strong>Resources:</strong> 4 GCP resources</li>
+            <li><strong>Outputs:</strong> 8 computed values</li>
+            <li><strong>Dependencies:</strong> 11 explicit dependencies</li>
+            <li><strong>Creation Time:</strong> ~5-10 minutes</li>
+            <li><strong>Destruction Time:</strong> ~3-5 minutes</li>
+        </ul>
+    </div>
+
+    <footer style="text-align: center; margin-top: 40px; padding: 20px; color: #666;">
+        <p>🔷 Generated from Terraform configuration in <code>terraform/</code></p>
+        <p>Run <code>terraform graph | dot -Tpng > graph.png</code> for official Terraform dependency graph</p>
+    </footer>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>

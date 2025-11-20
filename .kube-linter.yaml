@@ -1,0 +1,80 @@
+# KubeLinter configuration to enforce APP_DEVELOPER_GUIDE.md rules
+# Run in CI/CD: kube-linter lint --config .kube-linter.yaml apps/
+
+checks:
+  # Enable all default checks
+  doNotAutoAddDefaults: false
+
+  # Add custom checks for platform independence
+  addAllBuiltIn: false
+  include:
+    # Resource management (required for autoscaling)
+    - "no-missing-resource-requests"
+    - "no-missing-resource-limits"
+
+    # Image policies (platform independence)
+    - "unset-cpu-requirements"
+    - "unset-memory-requirements"
+
+    # Security best practices
+    - "no-read-only-root-fs"
+    - "run-as-non-root"
+    - "privilege-escalation-container"
+
+    # Health checks
+    - "no-liveness-probe"
+    - "no-readiness-probe"
+
+    # Dangerous settings
+    - "dangling-service"
+    - "mismatching-selector"
+
+    # Storage
+    - "writable-host-mount"
+
+customChecks:
+  # Check for imagePullPolicy: Never (platform-specific to kind)
+  - name: no-image-pull-policy-never
+    template: image-pull-policy-never
+    params:
+      imagePullPolicy: "Never"
+    remediation: |
+      imagePullPolicy: Never only works with local images (kind/minikube).
+      Use 'IfNotPresent' or 'Always' and push images to a registry.
+      See APP_DEVELOPER_GUIDE.md section 1.
+
+  # Warn about hardcoded ingress classes
+  - name: check-ingress-class
+    template: ingress-class-name
+    remediation: |
+      Hardcoded ingressClassName may not be platform-independent.
+      Consider making it configurable or documenting platform-specific values.
+      See APP_DEVELOPER_GUIDE.md section 6.
+
+  # Check for hostPath volumes (not portable)
+  - name: no-host-path-volumes
+    template: host-path-volume
+    remediation: |
+      hostPath volumes are platform-specific and don't work on managed clusters.
+      Use PersistentVolumeClaims instead.
+      See APP_DEVELOPER_GUIDE.md section 3.
+
+# Exclude certain paths from linting
+ignore:
+  - name: "fails/"  # Intentionally broken examples
+    path: "apps/fails/"
+
+  - name: "infrastructure yamls"  # Infrastructure configs, different rules
+    path: "kind-config.yaml"
+  - name: "infrastructure yamls"
+    path: "metallb-config.yaml"
+
+# Severity settings
+severities:
+  no-missing-resource-requests: error
+  no-missing-resource-limits: error
+  no-image-pull-policy-never: error
+  no-host-path-volumes: error
+  check-ingress-class: warning
+  no-liveness-probe: warning
+  no-readiness-probe: warning

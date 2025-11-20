@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- 01-namespace.yaml
+- 02-serviceaccount.yaml
+- 03-rbac.yaml
+- 04-controller-deployment.yaml
+- 05-worker-deployment.yaml
+- 06-hpa.yaml
+- 07-services.yaml
+- 08-ingress.yaml

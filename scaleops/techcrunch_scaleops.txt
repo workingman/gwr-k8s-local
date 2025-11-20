@@ -1,0 +1,328 @@
+Title: ScaleOps aims to take the frustration out of cloud management
+
+URL Source: https://techcrunch.com/2024/11/12/scaleops-aims-to-take-the-frustration-out-of-cloud-management/
+
+Published Time: 2024-11-12T14:00:07+00:00
+
+Markdown Content:
+ScaleOps aims to take the frustration out of cloud management | TechCrunch
+
+===============
+
+Don't let our best transportation reporting pass you by
+
+Get weekly updates from Kirsten Korosec and her team about innovation, automation, and more.
+
+**SIGN UP NOW**
+
+I don't want transportation news.
+
+Save some time and catch up on the week
+
+The biggest news in startups, venture, AI, and beyond can be waiting for you in your inbox tomorrow.
+
+**I WANT THE RECAP!**
+
+I don't want any news.
+
+[Skip to content](https://techcrunch.com/2024/11/12/scaleops-aims-to-take-the-frustration-out-of-cloud-management/#wp--skip-link--target)
+
+[![Image 2](https://techcrunch.com/wp-content/uploads/2024/09/tc-lockup.svg)TechCrunch Desktop Logo](https://techcrunch.com/)[![Image 3](https://techcrunch.com/wp-content/uploads/2024/09/tc-logo-mobile.svg)TechCrunch Mobile Logo](https://techcrunch.com/)
+
+*   [Latest](https://techcrunch.com/latest/)
+*   [Startups](https://techcrunch.com/category/startups/)
+*   [Venture](https://techcrunch.com/category/venture/)
+*   [Apple](https://techcrunch.com/tag/apple/)
+*   [Security](https://techcrunch.com/category/security/)
+*   [AI](https://techcrunch.com/category/artificial-intelligence/)
+*   [Apps](https://techcrunch.com/category/apps/)
+*   [Disrupt 2025](https://techcrunch.com/events/tc-disrupt-2025/)
+
+*   [Events](https://techcrunch.com/events/)
+*   [Podcasts](https://techcrunch.com/podcasts/)
+*   [Newsletters](https://techcrunch.com/newsletters/)
+
+Search 
+
+Submit
+
+Site Search Toggle
+
+Mega Menu Toggle
+
+### Topics
+
+[Latest](https://techcrunch.com/latest/)
+
+[AI](https://techcrunch.com/category/artificial-intelligence/)
+
+[Amazon](https://techcrunch.com/tag/amazon/)
+
+[Apps](https://techcrunch.com/category/apps/)
+
+[Biotech & Health](https://techcrunch.com/category/biotech-health/)
+
+[Climate](https://techcrunch.com/category/climate/)
+
+[Cloud Computing](https://techcrunch.com/tag/cloud-computing/)
+
+[Commerce](https://techcrunch.com/category/commerce/)
+
+[Crypto](https://techcrunch.com/category/cryptocurrency/)
+
+[Enterprise](https://techcrunch.com/category/enterprise/)
+
+[EVs](https://techcrunch.com/tag/evs/)
+
+[Fintech](https://techcrunch.com/category/fintech/)
+
+[Fundraising](https://techcrunch.com/category/fundraising/)
+
+[Gadgets](https://techcrunch.com/category/gadgets/)
+
+[Gaming](https://techcrunch.com/category/gaming/)
+
+[Google](https://techcrunch.com/tag/google/)
+
+[Government & Policy](https://techcrunch.com/category/government-policy/)
+
+[Hardware](https://techcrunch.com/category/hardware/)
+
+[Instagram](https://techcrunch.com/tag/instagram/)
+
+[Layoffs](https://techcrunch.com/tag/layoffs/)
+
+[Media & Entertainment](https://techcrunch.com/category/media-entertainment/)
+
+[Meta](https://techcrunch.com/tag/meta/)
+
+[Microsoft](https://techcrunch.com/tag/microsoft/)
+
+[Privacy](https://techcrunch.com/category/privacy/)
+
+[Robotics](https://techcrunch.com/category/robotics/)
+
+[Security](https://techcrunch.com/category/security/)
+
+[Social](https://techcrunch.com/category/social/)
+
+[Space](https://techcrunch.com/category/space/)
+
+[Startups](https://techcrunch.com/category/startups/)
+
+[TikTok](https://techcrunch.com/tag/tiktok/)
+
+[Transportation](https://techcrunch.com/category/transportation/)
+
+[Venture](https://techcrunch.com/category/venture/)
+
+### More from TechCrunch
+
+[Staff](https://techcrunch.com/about-techcrunch/)
+
+[Events](https://techcrunch.com/events/)
+
+[Startup Battlefield](https://techcrunch.com/startup-battlefield/)
+
+[StrictlyVC](https://strictlyvc.com/)
+
+[Newsletters](https://techcrunch.com/newsletters/)
+
+[Podcasts](https://techcrunch.com/podcasts/)
+
+[Videos](https://techcrunch.com/video/)
+
+[Partner Content](https://techcrunch.com/sponsored/)
+
+[TechCrunch Brand Studio](https://techcrunch.com/brand-studio/)
+
+[Crunchboard](https://www.crunchboard.com/)
+
+[Contact Us](https://techcrunch.com/contact-us/)
+
+![Image 4: white clouds in blue sky](https://techcrunch.com/wp-content/uploads/2024/05/bluesky-003.webp?w=1024)
+
+**Image Credits:**Bryce Durbin / TechCrunch
+
+[AI](https://techcrunch.com/category/artificial-intelligence/)
+
+[](https://www.facebook.com/sharer.php?u=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F)[](https://twitter.com/intent/tweet?url=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F&text=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management&via=techcrunch)[](https://www.linkedin.com/shareArticle?url=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F&title=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management&summary=ScaleOps%2C+an+automated+cloud+management+platform%2C+has+closed+a+%2458+million+Series+B%2C+bringing+its+total+raised+to+%2480+million.&mini=1&source=TechCrunch)[](https://www.reddit.com/submit?url=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F&title=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management)[](mailto:?subject=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management&body=Article%3A+https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F)[](https://techcrunch.com/2024/11/12/scaleops-aims-to-take-the-frustration-out-of-cloud-management/)
+
+ScaleOps aims to take the frustration out of cloud management
+=============================================================
+
+[Kyle Wiggers](https://techcrunch.com/author/kyle-wiggers/)
+
+6:00 AM PST · November 12, 2024
+
+[](https://www.facebook.com/sharer.php?u=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F)[](https://twitter.com/intent/tweet?url=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F&text=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management&via=techcrunch)[](https://www.linkedin.com/shareArticle?url=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F&title=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management&summary=ScaleOps%2C+an+automated+cloud+management+platform%2C+has+closed+a+%2458+million+Series+B%2C+bringing+its+total+raised+to+%2480+million.&mini=1&source=TechCrunch)[](https://www.reddit.com/submit?url=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F&title=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management)[](mailto:?subject=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management&body=Article%3A+https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F)[](https://techcrunch.com/2024/11/12/scaleops-aims-to-take-the-frustration-out-of-cloud-management/)
+
+Thanks to AI, the appetite for cloud services is growing. Cloud expenditures more than doubled between 2019 and 2023, and are expected to eclipse $2 trillion by 2030, [according](https://www.goldmansachs.com/insights/articles/cloud-revenues-poised-to-reach-2-trillion-by-2030-amid-ai-rollout#:~:text=Cloud%20revenues%20poised%20to%20reach%20%242%20trillion%20by%202030%20amid%20AI%20rollout,-September%204%2C%202024&text=Cloud%20computing%20sales%20are%20expected,%2D15%25%20of%20the%20spending.) to Goldman Sachs Research.
+
+Poor spend management can put ROI at risk, however. Yodar Shafrir discovered this while working at Run:ai, the workload management startup Nvidia is [attempting](https://techcrunch.com/2024/10/31/nvidia-runai-deal-to-be-reviewed-under-eus-merger-rules/) to acquire.
+
+“I saw firsthand DevOps teams’ frustration due to resource inefficiencies,” Shafrir told TechCrunch. “I observed the high costs of unused resources and saw applications crashing due to the lack of sufficient resources. The constant pressure on engineering teams to fine-tune application resources often took time away from core development work.”
+
+Guy Baron, who was head of R&D at Wix at the time, sympathized with Shafrir’s plight. He met Shafrir as a customer, and the pair got to talking. Months later, they decided to found a startup that focused on solving their shared problem: optimizing cloud resource usage.
+
+That startup, [ScaleOps](https://scaleops.com/), operates in a niche of cloud spend management tools known as[FinOps](https://www.finops.org/introduction/what-is-finops/). It’s a crowded niche, however, with competitors such as Broadcom-owned CloudHealth, IBM’s [Kubecost](https://techcrunch.com/2024/09/17/ibm-acquires-kubernetes-cost-optimization-startup-kubecost/) and Cloudability, and startups like[Exostellar](https://techcrunch.com/2023/09/13/exostellar-raises-15m-to-help-companies-optimize-their-cloud-spend/),[Ternary](https://techcrunch.com/2023/10/23/ternary-a-cloud-spend-management-startup-raises-12m/),[CloudZero](https://techcrunch.com/2023/06/12/cloud-cost-management-startup-cloudzero-lands-32m-investment/),and [ProsperOps](https://www.finops.org/introduction/what-is-finops/).
+
+Like its rivals, ScaleOps tries to automate cloud management for companies based on the performance requirements of individual apps. ScaleOps analyzes an app’s requirements, taking into account available resources and cost considerations, and works to minimize the size of the app’s cloud services footprint.
+
+![Image 5: ScaleOps](https://techcrunch.com/wp-content/uploads/2024/11/image-9-1.png?w=680)
+
+A snapshot of the ScaleOps management dashboard, on the back end.**Image Credits:**ScaleOps
+
+ScaleOps, which is self-hosted, can run on any cloud, on-premise, or air-gapped environment, said Shafrir (CEO).
+
+Techcrunch event
+
+### Join the Disrupt 2026 Waitlist
+
+#### Add yourself to the Disrupt 2026 waitlist to be first in line when Early Bird tickets drop. Past Disrupts have brought Google Cloud, Netflix, Microsoft, Box, Phia, a16z, ElevenLabs, Wayve, Hugging Face, Elad Gil, and Vinod Khosla to the stages — part of 250+ industry leaders driving 200+ sessions built to fuel your growth and sharpen your edge. Plus, meet the hundreds of startups innovating across every sector.
+
+### Join the Disrupt 2026 Waitlist
+
+#### Add yourself to the Disrupt 2026 waitlist to be first in line when Early Bird tickets drop. Past Disrupts have brought Google Cloud, Netflix, Microsoft, Box, Phia, a16z, ElevenLabs, Wayve, Hugging Face, Elad Gil, and Vinod Khosla to the stages — part of 250+ industry leaders driving 200+ sessions built to fuel your growth and sharpen your edge. Plus, meet the hundreds of startups innovating across every sector.
+
+San Francisco|October 13-15, 2026
+
+[**W**AITLIST**NOW**](https://techcrunch.com/events/tc-disrupt-2026/)
+
+“ScaleOps automates resource optimization to reduce waste, improve performance, and streamline workflows between DevOps, FinOps, and application teams,” he added. “This value proposition resonates strongly with companies seeking to optimize their operations during economic downturns.”
+
+To Shafrir’s point about resonance, ScaleOps’ customer base (which includes SentinelOne, Cato Networks, and Wiz) seems to be expanding healthily: He expects the roster to grow to over 100 brands by the year’s end.
+
+That traction has also helped the startup attract investment. This month, the company closed a $58 million Series B funding round that brought its total capital raised to $80 million.
+
+Shafrir wouldn’t disclose details of ScaleOps’ revenue and burn rate, but he said the company maintains “a prudent financial strategy” to “ensure sustainability and growth.”
+
+It’s certainly to ScaleOps’ benefit that FinOps has gone mainstream. According to a recent [survey](https://www.ciodive.com/press-release/20230622-new-research-gives-weight-to-the-finops-paradox-adoption-is-massive-yet-im/), more than four in five companies now have a formal FinOps team in place, and another 16% are actively considering adding one. Seventy-one percent of respondents to the same survey said that their investment in FinOps increased last year.
+
+“The broader slowdown in the tech industry has heightened the focus on operational efficiency and cost optimization,” Shafrir said.
+
+Lightspeed Venture Partners led ScaleOps’ Series B, the proceeds from which will be put toward growing the New York-based company’s headcount from 60 people to more than 200 by 2026. NFX, Glilot Capital Partners, and Picture Capital also participated in the round.
+
+_TechCrunch has an AI-focused newsletter!_ _[Sign up here](https://techcrunch.com/newsletters/)_ _to get it in your inbox every Wednesday._
+
+Topics
+
+[AI](https://techcrunch.com/category/artificial-intelligence/), [cloud management](https://techcrunch.com/tag/cloud-management/), [Enterprise](https://techcrunch.com/category/enterprise/), [Exclusive](https://techcrunch.com/tag/exclusive/), [finops](https://techcrunch.com/tag/finops/), [Fundraising](https://techcrunch.com/category/fundraising/), [lightspeed venture partners](https://techcrunch.com/tag/lightspeed-venture-partners/), [ScaleOps](https://techcrunch.com/tag/scaleops/), [Startups](https://techcrunch.com/category/startups/)
+
+[](https://www.facebook.com/sharer.php?u=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F)[](https://twitter.com/intent/tweet?url=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F&text=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management&via=techcrunch)[](https://www.linkedin.com/shareArticle?url=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F&title=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management&summary=ScaleOps%2C+an+automated+cloud+management+platform%2C+has+closed+a+%2458+million+Series+B%2C+bringing+its+total+raised+to+%2480+million.&mini=1&source=TechCrunch)[](https://www.reddit.com/submit?url=https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F&title=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management)[](mailto:?subject=ScaleOps+aims+to+take+the+frustration+out+of+cloud+management&body=Article%3A+https%3A%2F%2Ftechcrunch.com%2F2024%2F11%2F12%2Fscaleops-aims-to-take-the-frustration-out-of-cloud-management%2F)[](https://techcrunch.com/2024/11/12/scaleops-aims-to-take-the-frustration-out-of-cloud-management/)
+
+![Image 6: Kyle Wiggers](https://techcrunch.com/wp-content/uploads/2022/03/Kyle-Wiggers.jpg?w=150)
+
+ Kyle Wiggers 
+
+AI Editor
+
+[](https://twitter.com/Kyle_L_Wiggers)[](https://bsky.app/profile/kylelwiggers.bsky.social)[](https://techhub.social/@kylelwiggers)[](https://www.linkedin.com/in/kyle-lee-wiggers/)
+
+ Kyle Wiggers was TechCrunch’s AI Editor until June 2025. His writing has appeared in VentureBeat and Digital Trends, as well as a range of gadget blogs including Android Police, Android Authority, Droid-Life, and XDA-Developers. He lives in Manhattan with his partner, a music therapist. 
+
+[View Bio](https://techcrunch.com/author/kyle-wiggers/)
+
+![Image 7: Event Logo](https://techcrunch.com/wp-content/uploads/2025/10/StrictlyVC-Palto-Alto-2025-featured-lockup-whiteback.png)
+
+December 3, 2025
+
+Palo Alto, CA
+
+StrictlyVC concludes its 2025 series with an exclusive event featuring insights from leading VCs and builders, and opportunities to forge meaningful connections.
+
+[Register Now](https://techcrunch.com/events/strictlyvc-palo-alto/?utm_medium=ad&utm_campaign=svcpaloalto&utm_content=ticketsales&utm_source=tc&promo=tcrighttrail&display=)
+
+Most Popular
+------------
+
+*   
+### [Lina Khan to co-chair NYC mayor-elect Zohran Mamdani’s transition team](https://techcrunch.com/2025/11/05/lina-khan-to-co-chair-nyc-mayor-elect-zohran-mamdanis-transition-team/)
+
+    *   [Amanda Silberling](https://techcrunch.com/author/amanda-silberling/)
+
+*   
+### [Amazon sends legal threats to Perplexity over agentic browsing](https://techcrunch.com/2025/11/04/amazon-sends-legal-threats-to-perplexity-over-agentic-browsing/)
+
+    *   [Julie Bort](https://techcrunch.com/author/julie-bort/)
+    *   [Rebecca Bellan](https://techcrunch.com/author/rebecca-bellan/)
+
+*   
+### [Alphabet is increasingly launching ‘moonshot’ projects as independent companies — here’s why](https://techcrunch.com/2025/11/02/alphabet-is-increasingly-launching-moonshot-projects-as-independent-companies-heres-why/)
+
+    *   [Connie Loizos](https://techcrunch.com/author/connie-loizos/)
+
+*   
+### [Sam Altman says ‘enough’ to questions about OpenAI’s revenue](https://techcrunch.com/2025/11/02/sam-altman-says-enough-to-questions-about-openais-revenue/)
+
+    *   [Anthony Ha](https://techcrunch.com/author/anthony-ha/)
+
+*   
+### [Meta has an AI product problem](https://techcrunch.com/2025/11/02/meta-has-an-ai-product-problem/)
+
+    *   [Russell Brandom](https://techcrunch.com/author/russell-brandom/)
+
+*   
+### [Elon Musk wants you to know that Sam Altman got a refund from Tesla](https://techcrunch.com/2025/11/01/elon-musk-wants-you-to-know-that-sam-altman-got-a-refund-for-his-tesla-roadster/)
+
+    *   [Anthony Ha](https://techcrunch.com/author/anthony-ha/)
+
+*   
+### [AI researchers ’embodied’ an LLM into a robot – and it started channeling Robin Williams](https://techcrunch.com/2025/11/01/ai-researchers-embodied-an-llm-into-a-robot-and-it-started-channeling-robin-williams/)
+
+    *   [Julie Bort](https://techcrunch.com/author/julie-bort/)
+
+ Loading the next article 
+
+ Error loading the next article 
+
+✕
+
+[![Image 8: TechCrunch Logo](https://techcrunch.com/wp-content/themes/tc-24/dist/svg/tc-logo.svg)](https://techcrunch.com/)
+*   [X](https://twitter.com/techcrunch)
+*   [LinkedIn](https://www.linkedin.com/company/techcrunch)
+*   [Facebook](https://www.facebook.com/techcrunch)
+*   [Instagram](https://instagram.com/techcrunch)
+*   [youTube](https://www.youtube.com/user/techcrunch)
+*   [Mastodon](https://mstdn.social/@TechCrunch)
+*   [Threads](https://www.threads.net/@techcrunch)
+*   [Bluesky](https://bsky.app/profile/techcrunch.com)
+
+*   [TechCrunch](https://techcrunch.com/)
+*   [Staff](https://techcrunch.com/about-techcrunch/)
+*   [Contact Us](https://techcrunch.com/contact-us/)
+*   [Advertise](https://techcrunch.com/advertise/)
+*   [Crunchboard Jobs](https://www.crunchboard.com/)
+*   [Site Map](https://techcrunch.com/site-map/)
+
+*   [Terms of Service](https://techcrunch.com/terms-of-service/)
+*   [Privacy Policy](https://techcrunch.com/privacy-policy/)
+*   [RSS Terms of Use](https://techcrunch.com/rss-terms-of-use/)
+*   [Code of Conduct](https://techcrunch.com/code-of-conduct/)
+
+*   [Nvidia](https://techcrunch.com/2025/10/29/nvidia-becomes-first-public-company-worth-5-trillion/)
+*   [Grammarly](https://techcrunch.com/2025/10/29/grammarly-rebrands-to-superhuman-launches-a-new-ai-assistant/)
+*   [AOL](https://techcrunch.com/2025/10/29/bending-spoons-to-acquire-aol/)
+*   [Character.AI](https://techcrunch.com/2025/10/29/character-ai-is-killing-the-chatbot-experience-for-minors/)
+*   [TechCrunch Disrupt](https://techcrunch.com/2025/10/29/techcrunch-disrupt-2025-how-to-watch-the-startup-battlefield-finale-cluely-solana-sfs-mayor/)
+*   [Tech Layoffs](https://techcrunch.com/2025/02/28/tech-layoffs-2024-list/)
+*   [ChatGPT](https://techcrunch.com/2025/01/28/chatgpt-everything-to-know-about-the-ai-chatbot/)
+
+© 2025 TechCrunch Media LLC.
+
+![Image 9](https://pixel.wp.com/g.gif?v=ext&blog=136296444&post=2911741&tz=-8&srv=techcrunch.com&hp=vip&j=1%3A15.1.1&host=techcrunch.com&ref=&fcp=0&rand=0.9740474928497116)
+
+Some areas of this page may shift around if you resize the browser window. Be sure to check heading and document order.
+
+Do Not Sell or Share My Personal Information
+
+![Image 10: Opt out of the sale or sharing of personal information](https://lh3.googleusercontent.com/IMEohADQGV4rcD4GVSCa8AGELftSBzGQZh475GedJEeCUyL0U3WWaybctrO-uB0HN9k3X4i5-fkJs9nZBh3Mz6flS52sL-IOME6DySPeIseyhjtQcOs=h60)
+
+Opt out of the sale or sharing of personal information
+======================================================
+
+We won't sell or share your personal information to inform the ads you see. You may still see interest-based ads if your information is sold or shared by other companies or was sold or shared previously.
+
+Dismiss
+
+Opt out

@@ -2,9 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: oom-test
-  namespace: introspect
+  namespace: practice
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: oom-test
@@ -17,7 +17,7 @@ spec:
       - name: stress
         image: polinux/stress
         command: ["stress"]
-        args: ["--vm", "1", "--vm-bytes", "9M"]
+        args: ["--vm", "1", "--vm-bytes", "90M"]
         resources:
           limits:
             memory: "32Mi"

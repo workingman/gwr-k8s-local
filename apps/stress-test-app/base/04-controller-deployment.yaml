@@ -1,31 +1,37 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: stress-test-worker
+  name: stress-test-controller
   namespace: practice
   labels:
-    app: stress-test-worker
+    app: stress-test-controller
 spec:
   replicas: 1
   revisionHistoryLimit: 2
   selector:
     matchLabels:
-      app: stress-test-worker
+      app: stress-test-controller
   template:
     metadata:
       labels:
-        app: stress-test-worker
+        app: stress-test-controller
     spec:
+      serviceAccountName: stress-test-controller
+      tolerations:
+      - key: "kubernetes.io/arch"
+        operator: "Equal"
+        value: "arm64"
+        effect: "NoSchedule"
       containers:
-      - name: worker
-        image: stress-test-app:latest
-        imagePullPolicy: Never
+      - name: controller
+        image: workingman/stress-test-app:latest
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3000
           name: http
         env:
         - name: MODE
-          value: "worker"
+          value: "controller"
         - name: PORT
           value: "3000"
         - name: POD_NAME
@@ -44,15 +50,13 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: spec.nodeName
-        - name: DISK_PATH
-          value: "/data"
         resources:
           requests:
-            memory: "128Mi"
-            cpu: "250m"
+            memory: "64Mi"
+            cpu: "100m"
           limits:
-            memory: "512Mi"
-            cpu: "1000m"
+            memory: "128Mi"
+            cpu: "200m"
         livenessProbe:
           httpGet:
             path: /health
@@ -65,5 +69,3 @@ spec:
             port: 3000
           initialDelaySeconds: 5
           periodSeconds: 5
-          timeoutSeconds: 3
-          failureThreshold: 3

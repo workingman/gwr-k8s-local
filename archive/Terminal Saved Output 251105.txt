@@ -1,0 +1,2370 @@
+
+▗ ▗   ▖ ▖  Claude Code v2.0.28
+           Sonnet 4.5 · Claude Max
+  ▘▘ ▝▝    /Users/gwr/dev/k8s
+
+> . 
+
+⏺ I'm ready to help! What would you like me to do?
+
+> have a look at SESSION_NOTES.md and @archive/scaleops-test.txt - i need to get back to studying for my interview.  provide a plan that I can execute over the next several 
+hours to shore up any critical knowledge.  Also, provide a quick assessment to determine where I am at and what needs to be exercised. 
+  ⎿  Read archive/scaleops-test.txt (28 lines)
+
+⏺ I'll read your SESSION_NOTES.md to get a complete picture of where you're at.
+
+⏺ Read(SESSION_NOTES.md)
+  ⎿  Read 214 lines
+
+⏺ Quick Assessment
+
+  Your Strengths:
+  - ✅ PV/PVC mastery - You've built a complete persistent storage setup for n8n
+  - ✅ kubectl basics - You're comfortable with get, describe, logs, apply
+  - ✅ Networking - You understand ingress, services, and pod routing
+  - ✅ Infrastructure ready - You have apps/fails/* for practicing failures
+
+  Critical Gaps:
+  - ⚠️ Requests & Limits - Not covered in your session notes
+  - ⚠️ Autoscaling (HPA/VPA) - Not practiced yet
+  - ⚠️ Live troubleshooting - You understand concepts but need hands-on reps with:
+    - CrashLoopBackOff (OOM kills, misconfig)
+    - ImagePullBackOff
+    - Pending pods (resource constraints, PVC issues)
+  - ⚠️ Resource exhaustion - Need to see what it looks like when a node runs out of CPU/memory
+
+  ---
+  3-Hour Study Plan
+
+  Hour 1: Hands-On Troubleshooting Practice (CRITICAL)
+
+  This is what they'll test you on first.
+
+  1. Deploy introspect-app (15 min)
+    - Apply the YAMLs, get it running
+    - Use it as your "known good" baseline
+  2. Create & Debug Failure Scenarios (45 min)
+  Practice each scenario in your cluster:
+
+    - CrashLoopBackOff
+        - Create pod with bad command or non-existent binary
+      - Create pod with insufficient memory (set limits, make it OOM)
+      - Use kubectl describe pod to see exit codes
+      - Check logs to understand why it crashed
+    - Pending Pod
+        - Create pod requesting more CPU/memory than cluster has
+      - Create pod with PVC that can't bind (wrong storageClass)
+      - Look at kubectl describe pod events section
+    - ImagePullBackOff
+        - Use non-existent image name
+      - Check events and understand registry authentication
+
+  Hour 2: Resource Management Deep Dive (HIGH PRIORITY)
+
+  1. Requests & Limits (30 min)
+    - Read the concepts (CPU in cores/millicores, memory in Mi/Gi)
+    - Add requests/limits to introspect-app deployment
+    - Practice: Set limits lower than requests (should fail validation)
+    - Create a pod that OOMs due to memory limit
+    - Understand the difference:
+        - requests = scheduling guarantee
+      - limits = hard ceiling (OOM if exceeded)
+  2. Storage Review (15 min)
+    - You already know PV/PVC, but review:
+        - Access modes (ReadWriteOnce, ReadWriteMany)
+      - Reclaim policies (Retain, Delete)
+      - Storage classes
+  3. Quick Theory Review (15 min)
+    - Container vs Pod vs Deployment vs Node hierarchy
+    - When to use Deployment vs StatefulSet vs DaemonSet
+
+  Hour 3: Autoscaling & Interview Prep (MEDIUM PRIORITY)
+
+  1. Autoscaling Concepts (30 min)
+    - HPA (Horizontal Pod Autoscaler)
+        - Scales replicas based on CPU/memory metrics
+      - Requires metrics-server
+      - Read the kubectl docs: kubectl explain hpa
+    - VPA (Vertical Pod Autoscaler)
+        - Adjusts requests/limits automatically
+      - Understand when to use HPA vs VPA
+  2. Practice kubectl Speed (20 min)
+    - Time yourself running common commands
+    - Get comfortable with -o wide, -o yaml, --show-labels
+    - Practice: "Find all pending pods across all namespaces in under 10 seconds"
+  3. Final Review (10 min)
+    - Review the prep sheet commands from scaleops-test.txt
+    - Mental walkthrough: "Pod is pending - what are the first 3 commands I run?"
+
+  ---
+  Recommended Execution Order
+
+  START HERE:
+  # 1. Deploy introspect-app to have a working baseline
+  kubectl apply -f apps/introspect-app/yamls/
+
+  # 2. Create a "practice" namespace for breaking things
+  kubectl create namespace practice
+
+  # 3. Work through failure scenarios in practice namespace
+
+  Key Resources to Review:
+  - Your own RUNBOOK.md (you already debugged ingress-nginx issues)
+  - apps/fails/* directory (you set this up for exactly this purpose)
+  - ScaleOps prep sheet commands (you have them in the archive file)
+
+  Pro tip: For the interview, when you see a problem, verbalize your troubleshooting steps out loud:
+  1. "Let me check the pod status first"
+  2. "Now I'll describe the pod to see events"
+  3. "The events show X, so let me check Y"
+
+  This shows your systematic thinking even if you don't immediately know the answer.
+
+  ---
+  Would you like me to help you create specific failure scenario YAMLs for practice, or walk through any of these concepts?
+
+> make a md file out of the 3 hour plan.  I will provide feedback in-line and have you review it.  after that, we'll get started., 
+
+⏺ Write(INTERVIEW_PREP_PLAN.md)
+  ⎿  Wrote 170 lines to INTERVIEW_PREP_PLAN.md                                         
+     # ScaleOps Interview Preparation - 3 Hour Plan
+     ## Quick Assessment
+     ### Your Strengths
+     - ✅ **PV/PVC mastery** - You've built a complete persistent storage setup for n8n
+     - ✅ **kubectl basics** - You're comfortable with get, describe, logs, apply
+     - ✅ **Networking** - You understand ingress, services, and pod routing
+     - ✅ **Infrastructure ready** - You have `apps/fails/*` for practicing failures
+     … +160 lines (ctrl+o to expand)
+
+⏺ Created INTERVIEW_PREP_PLAN.md with the full 3-hour study plan.
+
+  The file includes checkboxes for tracking progress, all the scenarios and concepts we discussed, and a "Notes & Feedback Section" where you can add your inline comments.
+
+  Review it and let me know what changes you'd like - then we'll get started!
+
+> I made a few notes in "(GR: <notes>)" format.  Have a look in @INTERVIEW_PREP_PLAN.md and make appropriate updates.  Then we'll get started 
+  ⎿  Read INTERVIEW_PREP_PLAN.md (172 lines)
+
+⏺ Update(INTERVIEW_PREP_PLAN.md)
+  ⎿  Updated INTERVIEW_PREP_PLAN.md with 5 additions and 2 removals                                                                                               
+        4    
+        5    ### Your Strengths
+        6    - ✅ **PV/PVC mastery** - You've built a complete persistent storage setup for n8n
+        7 -  (GR: I'd like to try storageClass and also something other than hostPath for a PV)
+        7    - ✅ **kubectl basics** - You're comfortable with get, describe, logs, apply
+        8 -  (GR: I'd like a bit of shortcut knowledge, like specifying pod/pod_name or how to get the whole cluster in a single command "-A something something")
+        8    - ✅ **Networking** - You understand ingress, services, and pod routing
+        9    - ✅ **Infrastructure ready** - You have `apps/fails/*` for practicing failures
+       10    
+       11 +  ### Enhancement Areas (Based on Your Feedback)
+       12 +  - 🎯 **StorageClass & PV types** - Practice dynamic provisioning, try emptyDir, configMap volumes
+       13 +  - 🎯 **kubectl shortcuts** - Master resource type shortcuts (po, svc, deploy, etc.) and `-A` flag
+       14 +  - 🎯 **kubectl subtleties** - Understand apply vs create, and YAML kind types (Pod vs Deployment)
+       15 +  
+       16    ### Critical Gaps
+       17    - ⚠️ **Requests & Limits** - Not covered in your session notes
+       18    - ⚠️ **Autoscaling (HPA/VPA)** - Not practiced yet
+
+⏺ Update(INTERVIEW_PREP_PLAN.md)
+  ⎿  Updated INTERVIEW_PREP_PLAN.md with 3 additions and 1 removal                                 
+       80    - [ ] Review PV/PVC concepts (you already know this well)
+       81    - [ ] Access modes: ReadWriteOnce, ReadWriteMany, ReadOnlyMany
+       82    - [ ] Reclaim policies: Retain, Delete, Recycle
+       83 -  - [ ] Storage classes and dynamic provisioning
+       83 +  - [ ] **Storage classes and dynamic provisioning** (practice this!)
+       84    - [ ] Verify PVC binding status with `kubectl get pvc`
+       85 +  - [ ] **Try different volume types**: emptyDir, configMap, secret (not just hostPath)
+       86 +  - [ ] Create a PVC that uses a storageClass (even if kind doesn't have one by default)
+       87    
+       88    ### Quick Theory Review (15 min)
+       89    - [ ] Container vs Pod vs Deployment vs Node hierarchy 
+
+⏺ Update(INTERVIEW_PREP_PLAN.md)
+  ⎿  Updated INTERVIEW_PREP_PLAN.md with 16 additions and 2 removals                                                                                   
+        86    - [ ] Create a PVC that uses a storageClass (even if kind doesn't have one by default)
+        87    
+        88    ### Quick Theory Review (15 min)
+        89 -  - [ ] Container vs Pod vs Deployment vs Node hierarchy 
+        89 +  - [ ] Container vs Pod vs Deployment vs Node hierarchy
+        90    - [ ] When to use Deployment vs StatefulSet vs DaemonSet
+        91    - [ ] ReplicaSet role (managed by Deployment)
+        92    - [ ] Service types: ClusterIP, NodePort, LoadBalancer, ExternalName
+        93 -  (GR: also "apply" vs "Create" in kubectl, other kubectl subtlties? like using a yaml with a "pod" vs "deployment" vs other "kind:" types)
+        93 +  
+        94 +  ### kubectl Subtleties & Best Practices (10 min)
+        95 +  - [ ] **apply vs create**:
+        96 +    - `create`: Creates resource, fails if exists (imperative)
+        97 +    - `apply`: Creates or updates, declarative, tracks changes
+        98 +    - Interview tip: Use `apply` for YAML files, `create` for quick tests
+        99 +  - [ ] **YAML Kind types**:
+       100 +    - Pod: Single pod, no restart/scaling management
+       101 +    - Deployment: Manages ReplicaSet, handles rolling updates
+       102 +    - When to use each: Pod for one-off debugging, Deployment for real workloads
+       103 +  - [ ] **Resource type shortcuts**: `po`, `svc`, `deploy`, `rs`, `ns`, `pv`, `pvc`, `cm`
+       104 +  - [ ] **Common flag combos**:
+       105 +    - `-A` or `--all-namespaces`: See all namespaces at once
+       106 +    - `-o wide`: More columns (IP, node, etc.)
+       107 +    - `--show-labels`: See labels attached to resources
+       108    ---
+       109    
+       110    ## Hour 3: Autoscaling & Interview Prep (MEDIUM PRIORITY)
+
+⏺ Update(INTERVIEW_PREP_PLAN.md)
+  ⎿  Updated INTERVIEW_PREP_PLAN.md with 6 additions                                                     
+       129    - [ ] Time yourself running common debugging commands
+       130    - [ ] Practice output formats: `-o wide`, `-o yaml`, `-o json`, `--show-labels`
+       131    - [ ] Cross-namespace queries: `--all-namespaces` or `-A`
+       132 +  - [ ] **Practice shortcuts**: Use `po` instead of `pods`, `deploy` instead of `deployments`
+       133    - [ ] Practice: "Find all pending pods across all namespaces in under 10 seconds"
+       134 +    - `kubectl get po -A --field-selector=status.phase=Pending`
+       135    - [ ] Practice: "Get pod with labels and node placement"
+       136 +    - `kubectl get po -o wide --show-labels`
+       137 +  - [ ] Practice: "Show me everything in the cluster"
+       138 +    - `kubectl get all -A`
+       139    - [ ] Use `kubectl get events --sort-by='.lastTimestamp'`
+       140 +  - [ ] Practice resource type/name syntax: `kubectl get po/pod-name` (faster than two args)
+       141    
+       142    ### Final Review & Mental Prep (10 min)
+       143    - [ ] Review commands from archive/scaleops-test.txt
+
+⏺ Perfect! I've updated the plan based on your feedback:
+
+  Added:
+  1. Enhancement Areas section highlighting your specific requests for storageClass, kubectl shortcuts, and kubectl subtleties
+  2. Storage Review expanded to include emptyDir, configMap, and secret volume types
+  3. kubectl Subtleties & Best Practices new section (10 min) covering:
+    - apply vs create differences
+    - Pod vs Deployment YAML kinds
+    - Resource shortcuts (po, svc, deploy, etc.)
+    - Common flag combinations
+  4. kubectl Speed Practice enhanced with:
+    - Specific shortcut practice
+    - Concrete examples with commands (kubectl get po -A --field-selector=status.phase=Pending)
+    - kubectl get all -A for cluster-wide view
+    - Resource type/name syntax (po/pod-name)
+
+  The plan now addresses all your feedback while maintaining the original structure. Ready to get started?
+
+> (one more thing, lets add a secrets volume too) 
+
+⏺ Update(INTERVIEW_PREP_PLAN.md)
+  ⎿  Updated INTERVIEW_PREP_PLAN.md with 1 addition and 1 removal                                                     
+        9    - ✅ **Infrastructure ready** - You have `apps/fails/*` for practicing failures
+       10    
+       11    ### Enhancement Areas (Based on Your Feedback)
+       12 -  - 🎯 **StorageClass & PV types** - Practice dynamic provisioning, try emptyDir, configMap volumes
+       12 +  - 🎯 **StorageClass & PV types** - Practice dynamic provisioning, try emptyDir, configMap, secret volumes
+       13    - 🎯 **kubectl shortcuts** - Master resource type shortcuts (po, svc, deploy, etc.) and `-A` flag
+       14    - 🎯 **kubectl subtleties** - Understand apply vs create, and YAML kind types (Pod vs Deployment)
+       15    
+
+⏺ Done! Added secrets to the volume types list. The plan now covers:
+  - emptyDir (ephemeral storage shared between containers in a pod)
+  - configMap (configuration data as files)
+  - secret (sensitive data like passwords, tokens, keys)
+
+  All set! Ready to start Hour 1?
+
+> let's go! 
+
+⏺ Perfect! Let's start Hour 1. First, let's deploy introspect-app and get your baseline running.
+
+⏺ Bash(kubectl apply -f apps/introspect-app/yamls/)
+  ⎿  deployment.apps/introspect-app created              
+     ingress.networking.k8s.io/introspect-ingress created
+     namespace/introspect configured
+     … +3 lines (ctrl+o to expand)
+
+⏺ Bash(kubectl create namespace practice)
+  ⎿  namespace/practice created
+  ⎿  Interrupted · What should Claude do instead?
+
+> I need to do all of the work.  I'll open up another terminal window and execute all of the commands.  You just give me some hints to keep the progress going (do not execute 
+any commands yourself unless I ask you to specifically). 
+
+⏺ Got it! I'll guide you through the exercises and provide hints, but you'll execute all the commands yourself. This is perfect for interview prep - you need the muscle memory!
+
+  Let's start with Hour 1, Step 1: Deploy introspect-app (15 min)
+
+  Your Tasks:
+
+  1. Deploy introspect-app
+  kubectl apply -f apps/introspect-app/yamls/
+  2. Create practice namespace
+  kubectl create namespace practice
+  3. Check if introspect-app is running
+    - Hint: Use kubectl get to check pods, services, and ingress
+    - Try using the -n flag to specify the namespace
+    - Try using -o wide to see which nodes the pods are on
+  4. Add to /etc/hosts
+  echo "127.0.0.1 introspect.local" | sudo tee -a /etc/hosts
+  5. Test it in your browser or with curl
+    - Try: curl http://introspect.local
+    - Refresh a few times to see load balancing if multiple pods
+
+  Quick challenges to try:
+  - Can you get pod status using the shortcut po instead of pods?
+  - Can you see all resources in the introspect namespace in one command?
+  - What node(s) are the pods running on?
+
+  Let me know when you're done with this step or if you hit any issues!
+
+> I made a small change to the ingress.yaml to try different path.  but I get "Cannot GET /introspect/" when I hit the new url ("http://introspect.local/introspect").  I'm 
+most interested in how to find the logs to show me what's up here.  I looked in the pods 
+  ⎿  Interrupted · What should Claude do instead?
+
+> I made a small change to the ingress.yaml to try different path.  but I get "Cannot GET /introspect/" when I hit the new url ("http://introspect.local/introspect").  I'm 
+most interested in how to find the logs to show me what's up here.  I looked in the pods' logs but nothing interesting there.  Are there other k8s elements where logs are 
+collected and viewable via kubectl logs? 
+
+⏺ Great troubleshooting question! Here's where logs live in Kubernetes:
+
+  Where to find logs:
+
+  1. Pod/Container logs (you already checked these)
+  kubectl logs <pod-name> -n introspect
+  kubectl logs <pod-name> -c <container-name>  # if multiple containers
+
+  2. Ingress Controller logs (THIS is what you need!)
+  kubectl logs -n ingress-nginx deployment/ingress-nginx-controller
+  # Or follow them live:
+  kubectl logs -n ingress-nginx deployment/ingress-nginx-controller --tail=50 -f
+
+  3. Events (shows recent activity/errors)
+  kubectl get events -n introspect --sort-by='.lastTimestamp'
+  # Or cluster-wide:
+  kubectl get events -A --sort-by='.lastTimestamp'
+
+  4. Describe resources (shows events attached to specific resource)
+  kubectl describe ingress introspect-ingress -n introspect
+  kubectl describe pod <pod-name> -n introspect
+
+  ---
+  For your specific issue:
+
+  The ingress-nginx controller logs will show you:
+  - What requests it's receiving
+  - Where it's routing them
+  - Any backend errors (404s, 502s, etc.)
+
+  Check those first! You should see the incoming request to /introspect and what the controller is doing with it.
+
+  Common path issues:
+  - Your app might not have an /introspect route (it probably expects /)
+  - You might need pathType: Prefix instead of Exact
+  - You might need to rewrite the path using annotations
+
+  What does your ingress path configuration look like now?
+
+> looks like a 404 error.  does the introspect app define a custom 404 screen? (i.e. "Cannot GET /introspect/")  Also, does the introspect app need to be modified to accept
+ a different entrypoing? 
+
+⏺ Great questions! Let's check the introspect app code:
+
+  Quick way to find out:
+  # Look at the introspect app source/deployment
+  cat apps/introspect-app/yamls/*deployment*.yaml
+
+  Look for what container image it's using, then we can understand what routes it supports.
+
+  Likely scenario:
+  Most simple apps (like introspect) only listen on the root path /. When you change the ingress path to /introspect, the ingress controller forwards the request with the
+  full path intact.
+
+  So:
+  - Request: http://introspect.local/introspect
+  - Gets forwarded to pod: GET /introspect
+  - App only knows about /, so returns 404
+
+  "Cannot GET /introspect/" - Yes, that's likely the app's own 404 response (common format for Express.js apps).
+
+  ---
+  Two solutions:
+
+  Option 1: Path rewriting (ingress strips the prefix)
+  Add this annotation to your ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+  This makes /introspect → / before hitting your app.
+
+  Option 2: Check if the app supports different paths
+  Some apps have environment variables or config to set a base path. Check the deployment for any BASE_PATH or similar env vars.
+
+  What image is the introspect-app using? That'll tell us what framework it's built with.
+
+> just changed it back to / - out of scope for today's exercise.  let's continue.  thanks for the logging help. Logs, gets, describes done. 
+
+⏺ Perfect! You just practiced exactly what you'll do in the interview - found the issue, checked logs in the right place (ingress controller), and made a decision. That's
+  great troubleshooting flow.
+
+⏺ Excellent! Now let's move to Scenario 1: CrashLoopBackOff (45 min total for all 3 scenarios)
+
+  CrashLoopBackOff Practice
+
+  Create these scenarios in the practice namespace:
+
+  Test 1: Bad command
+
+  Create a pod with a non-existent binary:
+  kubectl run bad-command --image=nginx --namespace=practice -- /nonexistent/command
+
+  Your tasks:
+  1. Watch it fail: kubectl get po -n practice
+  2. Describe it to see events and exit code
+  3. Check logs (there may not be any if it never started)
+  4. What's the exit code? What does it mean?
+
+  Test 2: OOM Kill (Out of Memory)
+
+  Create a pod that will run out of memory:
+  kubectl run memory-hog --image=polinux/stress --namespace=practice \
+    --limits=memory=50Mi \
+    -- stress --vm 1 --vm-bytes 100M
+
+  Your tasks:
+  1. Watch it get OOM killed repeatedly
+  2. Describe the pod - look for exit code 137 (SIGKILL)
+  3. Check events - should say "OOMKilled"
+  4. How would you fix this? (increase limits or reduce memory usage)
+
+  ---
+  Key things to remember:
+  - Exit code 137 = OOMKilled (128 + 9 for SIGKILL)
+  - Exit code 1 = General application error
+  - kubectl describe pod shows restart count and last exit reason
+  - kubectl logs <pod> --previous shows logs from the crashed container
+
+  Try these and let me know what you observe!
+
+> is it possible to get the logs for several pods at once? (like all of the pods in a deployment or namespace) 
+
+⏺ Great question! Yes, there are a few ways:
+
+  Option 1: Using labels (Best for deployments)
+
+  # Get logs from all pods with a specific label
+  kubectl logs -n practice -l app=myapp
+
+  # Follow logs from all matching pods
+  kubectl logs -n practice -l app=myapp -f
+
+  # Get logs from all pods in a deployment
+  kubectl logs -n practice deployment/introspect-app
+
+  Option 2: All containers in a pod
+
+  # If a pod has multiple containers
+  kubectl logs <pod-name> --all-containers=true
+
+  Option 3: Stern (external tool, very popular)
+
+  # Install stern first: brew install stern
+  # Then tail logs from multiple pods with pattern matching
+  stern -n practice .
+  stern -n practice "introspect.*"
+
+  Option 4: Quick bash loop
+
+  # Get logs from all pods in a namespace
+  kubectl get pods -n practice -o name | xargs -I {} kubectl logs {} -n practice
+
+  # Or with tail
+  for pod in $(kubectl get pods -n practice -o name); do
+    echo "=== $pod ==="
+    kubectl logs $pod -n practice --tail=10
+  done
+
+  ---
+  For your interview:
+  The most elegant way is using label selectors (-l app=myapp). Shows you understand how Kubernetes organizes resources.
+
+  However, be aware: if you have many pods, the output can be overwhelming. Usually better to:
+  1. Check one pod first to understand the issue
+  2. Then verify it's the same across others
+
+  Are you seeing something across multiple pods you want to check?
+
+> can I set a label with the run command you provided?  I tried "kubectl run bad-command --image=nginx --namespace=practice --labels='gwr' -- /nonexistent/command" but I 
+get "unexpected label spec" 
+
+⏺ Good catch! The syntax is slightly different:
+
+  # Use -l or --labels with key=value pairs (no quotes usually needed)
+  kubectl run bad-command --image=nginx --namespace=practice -l app=gwr -- /nonexistent/command
+
+  # Or multiple labels separated by commas
+  kubectl run bad-command --image=nginx --namespace=practice -l app=gwr,test=crashloop -- /nonexistent/command
+
+  The key differences:
+  - Use -l (short form) or --labels (long form)
+  - Format: key=value (not just a value)
+  - No quotes needed (unless the value has spaces)
+  - Multiple labels: separate with commas, no spaces
+
+  ---
+  After creating, verify the labels:
+  kubectl get po -n practice --show-labels
+  # Or get only pods with that label:
+  kubectl get po -n practice -l app=gwr
+
+  Then you can use:
+  kubectl logs -n practice -l app=gwr
+
+  Try it now with the corrected syntax!
+
+> Feeling good about CrashLoopBackOff scenarios.  Let's move on. 
+
+⏺ Awesome! Moving to Scenario 2: Pending Pod
+
+  Pending Pod Practice
+
+  Pods get stuck in "Pending" state when the scheduler can't place them. Common reasons:
+  - Insufficient CPU/memory on nodes
+  - PVC can't bind
+  - Node selector doesn't match any nodes
+  - Taints/tolerations issues
+
+  Test 1: Insufficient Resources
+
+  Create a pod requesting more CPU than your cluster has:
+
+  # First, check what your nodes have available
+  kubectl describe nodes | grep -A 5 "Allocated resources"
+
+  # Then request way more than that (adjust if needed)
+  kubectl run resource-hog --image=nginx --namespace=practice \
+    --requests=cpu=100,memory=100Gi
+
+  Your tasks:
+  1. Check status: kubectl get po -n practice
+  2. Describe the pod - look at the Events section at the bottom
+  3. What message does it show? (Hint: "Insufficient cpu" or "Insufficient memory")
+  4. How would you fix it? (reduce requests or add more nodes)
+
+  Test 2: PVC Can't Bind
+
+  Create a pod that references a non-existent PVC:
+
+  # Save this as pending-pvc.yaml
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: pending-pvc
+    namespace: practice
+  spec:
+    containers:
+    - name: nginx
+      image: nginx
+      volumeMounts:
+      - name: data
+        mountPath: /data
+    volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: nonexistent-pvc
+
+  kubectl apply -f pending-pvc.yaml
+
+  Your tasks:
+  1. Check status - should be Pending
+  2. Describe the pod - what does it say about the PVC?
+  3. Check if the PVC exists: kubectl get pvc -n practice
+
+  ---
+  Key things to look for in Pending pods:
+  - Events section in kubectl describe pod is CRITICAL
+  - Common messages: "Insufficient cpu", "Insufficient memory", "persistentvolumeclaim not found"
+  - The pod is created but scheduler won't place it
+
+  Try these scenarios and let me know what you find!
+
+> what is a "taint" 
+
+⏺ Great question! Taints and tolerations are how Kubernetes controls which pods can be scheduled on which nodes.
+
+  Taints (applied to nodes)
+
+  A taint says: "Don't schedule pods on me unless they tolerate this taint"
+
+  Think of it like: A node putting up a sign saying "No Entry (unless you have special permission)"
+
+  Common use cases:
+
+  - Dedicated nodes: "Only database pods allowed here"
+  - Special hardware: "Only GPU workloads on this node"
+  - Maintenance: "Don't schedule new pods, I'm being drained"
+  - Control plane: Your control-plane node has a taint to keep regular workloads off
+
+  Check taints on your nodes:
+
+  kubectl describe nodes | grep -i taint
+
+  # Or for a specific node:
+  kubectl describe node gwr-prod-control-plane | grep Taint
+
+  You'll likely see:
+  Taints: node-role.kubernetes.io/control-plane:NoSchedule
+
+  This means: "Don't schedule regular pods on the control-plane node"
+
+  ---
+  Tolerations (applied to pods)
+
+  A toleration says: "I can tolerate this taint, so I'm allowed on that node"
+
+  Example: Your ingress-nginx controller has a toleration for the control-plane taint, which is why it can run there.
+
+  Taint Effects:
+
+  - NoSchedule: Don't schedule new pods (but existing ones stay)
+  - PreferNoSchedule: Try to avoid, but ok if needed
+  - NoExecute: Don't schedule AND evict existing pods
+
+  ---
+  For your interview: Just know that taints/tolerations are a way to restrict pod placement. If a pod is Pending and you see taint-related messages in events, it means no
+  node without that taint is available, and the pod doesn't have the right toleration.
+
+  Does that make sense?
+
+> so for ram and cpu, limits are the maximum that coulc be requested and requests are actually allocated resources, correct? 
+
+⏺ Almost! Let me clarify:
+
+  Requests vs Limits
+
+  Requests = Guaranteed minimum
+
+  - What the scheduler uses to decide pod placement
+  - "I need at least this much to run"
+  - Kubernetes guarantees you'll get this amount
+  - Node must have this much available or pod stays Pending
+
+  Limits = Maximum ceiling
+
+  - The maximum the container can use
+  - "Don't let me use more than this"
+  - Container gets killed if it exceeds memory limit (OOMKilled)
+  - Container gets throttled if it exceeds CPU limit (slowed down, not killed)
+
+  ---
+  Example:
+
+  resources:
+    requests:
+      memory: "64Mi"
+      cpu: "250m"      # 0.25 cores
+    limits:
+      memory: "128Mi"
+      cpu: "500m"      # 0.5 cores
+
+  What this means:
+  - Requests: Scheduler finds a node with at least 64Mi RAM and 250m CPU available. This is guaranteed/allocated to your pod.
+  - Limits: Container can use up to 128Mi RAM and 500m CPU, but no more.
+  - In between: Container can burst above requests up to limits if node has spare capacity.
+
+  ---
+  Key differences:
+
+  |                | Requests                   | Limits                  |
+  |----------------|----------------------------|-------------------------|
+  | Purpose        | Scheduling guarantee       | Hard ceiling            |
+  | Memory exceed  | Can use more (up to limit) | Killed (OOMKilled)      |
+  | CPU exceed     | Can use more (up to limit) | Throttled (slowed)      |
+  | Node placement | Yes, scheduler checks this | No impact on scheduling |
+
+  So requests = actually allocated/guaranteed, limits = maximum allowed. You had it right!
+
+> so what I don't see clearly in the describe nodes command is current consumption.  I see a % next to requests and limits, I suppose this answers the question, but how do 
+k8s admins decide when to allow workloads onto their nodes?  e.g. the developers could just make huge requests that aren't needed but it makes their life "easy" not to have
+ to worry about running out of ram/cpu. 
+
+⏺ Excellent question! This is a real-world problem in production Kubernetes clusters.
+
+  The Challenge
+
+  You're absolutely right - the describe node output shows:
+  - Allocated resources (sum of all pod requests)
+  - Actual usage is NOT shown there
+
+  This creates the problem you identified: developers can request way more than they need, wasting cluster capacity.
+
+  ---
+  How to see ACTUAL usage:
+
+  Install metrics-server (if not already installed):
+
+  kubectl top nodes    # Shows actual CPU/memory usage per node
+  kubectl top pods -A  # Shows actual usage per pod
+
+  This is critical for right-sizing!
+
+  ---
+  How admins handle this:
+
+  1. ResourceQuotas (per namespace)
+
+  Limit total resources a team/namespace can request:
+  apiVersion: v1
+  kind: ResourceQuota
+  metadata:
+    name: team-quota
+    namespace: team-a
+  spec:
+    hard:
+      requests.cpu: "10"
+      requests.memory: "20Gi"
+      limits.cpu: "20"
+      limits.memory: "40Gi"
+
+  2. LimitRanges (per pod/container)
+
+  Set default and max/min per container:
+  apiVersion: v1
+  kind: LimitRange
+  metadata:
+    name: container-limits
+  spec:
+    limits:
+    - max:
+        cpu: "2"
+        memory: "2Gi"
+      min:
+        cpu: "100m"
+        memory: "64Mi"
+      default:        # Applied if not specified
+        cpu: "500m"
+        memory: "256Mi"
+      type: Container
+
+  3. VPA (Vertical Pod Autoscaler)
+
+  Automatically adjust requests based on actual usage over time. Prevents over-requesting.
+
+  4. Policy enforcement (like OPA/Gatekeeper)
+
+  Block deployments that request more than X amount without approval.
+
+  ---
+  The Real Answer:
+
+  Good admins use a combination:
+  1. Metrics-server + monitoring - See actual usage vs requests
+  2. ResourceQuotas - Limit teams to fair share
+  3. LimitRanges - Prevent single pods from hogging
+  4. Regular audits - kubectl top pods to find over-requesters
+  5. Developer education - Teach them to right-size
+
+  The % you see in describe nodes is % of allocatable based on requests, not actual usage. That's why kubectl top is essential!
+
+  ---
+  For your interview: Mention that you'd use kubectl top to see actual usage and compare it to requests to identify waste. Shows you think about efficiency!
+
+  Does that clarify the problem?
+
+> ah, I remember installing the metrics api in a previous session.  I'm getting "error: Metrics API not available".  That was just an apply command with a URL, correct? 
+
+⏺ Yes! Here's the command to install metrics-server in kind:
+
+  kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+
+  But wait - metrics-server needs a patch for kind because kind uses self-signed certs. After applying, you need to patch it:
+
+  # Patch metrics-server to work with kind
+  kubectl patch deployment metrics-server -n kube-system --type='json' \
+    -p='[{"op": "add", "path": "/spec/template/spec/containers/0/args/-", "value": "--kubelet-insecure-tls"}]'
+
+  Then verify it's running:
+  kubectl get pods -n kube-system -l k8s-app=metrics-server
+
+  # Wait a minute for metrics to collect, then:
+  kubectl top nodes
+  kubectl top pods -A
+
+  ---
+  If you want to save this for future cluster rebuilds, add it to your RUNBOOK.md as an optional step!
+
+  Try those commands and let me know if kubectl top works!
+
+> can you update the RUNBOOK.md to include the metrics server please.  Thx! 
+
+⏺ Read(RUNBOOK.md)
+  ⎿  Read 267 lines
+
+⏺ Update(RUNBOOK.md)
+  ⎿  Updated RUNBOOK.md with 24 additions                                                                                                                         
+       70      --timeout=90s
+       71    ```
+       72    
+       73 +  ### 3. Install metrics-server (optional, for resource monitoring)
+       74 +  
+       75 +  ```bash
+       76 +  kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+       77 +  ```
+       78 +  
+       79 +  Patch metrics-server to work with kind's self-signed certificates:
+       80 +  
+       81 +  ```bash
+       82 +  kubectl patch deployment metrics-server -n kube-system --type='json' \
+       83 +    -p='[{"op": "add", "path": "/spec/template/spec/containers/0/args/-", "value": "--kubelet-insecure-tls"}]'
+       84 +  ```
+       85 +  
+       86 +  Wait for metrics-server to be ready:
+       87 +  
+       88 +  ```bash
+       89 +  kubectl wait --namespace kube-system \
+       90 +    --for=condition=ready pod \
+       91 +    --selector=k8s-app=metrics-server \
+       92 +    --timeout=90s
+       93 +  ```
+       94 +  
+       95 +  **Why this is useful:** Metrics-server enables `kubectl top nodes` and `kubectl top pods` commands, which show actual CPU and memory usage (not just 
+          + requests/limits). This is essential for troubleshooting performance issues and right-sizing resource requests.
+       96 +  
+       97    That's it! The cluster infrastructure is now ready.
+       98    
+       99    ## Configuration Files
+
+⏺ Update(RUNBOOK.md)
+  ⎿  Updated RUNBOOK.md with 9 additions                                                      
+       158    # Check ingress-nginx service
+       159    kubectl get svc -n ingress-nginx ingress-nginx-controller
+       160    # Should show: LoadBalancer with EXTERNAL-IP <pending> (this is normal for kind)
+       161 +  
+       162 +  # Check metrics-server (if installed)
+       163 +  kubectl get pods -n kube-system -l k8s-app=metrics-server
+       164 +  # Should show: metrics-server pod Running
+       165 +  
+       166 +  # Test metrics (wait 30-60 seconds after installation for metrics to collect)
+       167 +  kubectl top nodes
+       168 +  kubectl top pods -A
+       169 +  # Should show: CPU and memory usage for nodes and pods
+       170    ```
+       171    
+       172    ## What Gets Created
+
+⏺ Update(RUNBOOK.md)
+  ⎿  Updated RUNBOOK.md with 4 additions                                                                   
+       197    - ingress-nginx-controller service (LoadBalancer type, uses host ports via extraPortMappings)
+       198    - Webhook admission controllers
+       199    
+       200 +  ### Metrics Components (Step 3, Optional)
+       201 +  - metrics-server (deployment in kube-system namespace)
+       202 +  - Enables `kubectl top` commands for resource monitoring
+       203 +  
+       204    ## Access
+       205    
+       206    - **kubectl:** Automatically configured via kubeconfig
+
+⏺ Done! Updated RUNBOOK.md with:
+
+  ✅ Step 3: Install metrics-server (marked as optional)
+  - Installation command
+  - Patch for kind compatibility
+  - Wait command to verify readiness
+  - Explanation of why it's useful
+
+  ✅ Verification section updated with metrics-server checks
+
+  ✅ What Gets Created section updated to include metrics components
+
+  Now you can follow those steps to install metrics-server, and it'll be documented for future cluster rebuilds. Back to your Pending Pod exercises!
+
+> one of my nodes looks like this: "Resource           Requests     Limits
+  --------           --------     ------
+  cpu                1050m (26%)  100m (2%)
+  memory             380Mi (9%)   390Mi (9%)
+" why is the requests 10x the limits?  Is this rational? 
+
+⏺ Good catch! That's not rational - it's actually backwards and indicates a configuration problem.
+
+  The Issue
+
+  Requests should NEVER be higher than limits. Here's why:
+
+  # This is WRONG (and what you're seeing):
+  resources:
+    requests:
+      cpu: 1000m      # "I need at least 1 core"
+    limits:
+      cpu: 100m       # "Don't let me use more than 0.1 cores"
+
+  This makes no sense! You're saying "I need 1 core to run, but don't let me use more than 0.1 cores."
+
+  ---
+  What's probably happening:
+
+  Someone (or some system pod) has misconfigured their resources. Let's find the culprit:
+
+  # Find pods with high CPU requests on that node
+  kubectl get pods -A -o wide | grep <node-name>
+
+  # Then check each pod's resources:
+  kubectl get pod <pod-name> -n <namespace> -o jsonpath='{.spec.containers[*].resources}'
+
+  # Or more readable:
+  kubectl describe pod <pod-name> -n <namespace> | grep -A 10 "Requests"
+
+  ---
+  Why this is bad:
+
+  1. Scheduler thinks the node is 26% full (based on requests)
+  2. Runtime allows pods to use way more than their limits (which are tiny)
+  3. Node could get overloaded because limits don't reflect actual needs
+  4. Wasted capacity - scheduler won't place new pods even though limits show plenty of room
+
+  ---
+  Rational configurations:
+
+  # Good: Requests ≤ Limits
+  resources:
+    requests:
+      cpu: 100m
+    limits:
+      cpu: 200m      # Can burst up to 2x
+
+  # Also valid: Requests = Limits (guaranteed resources)
+  resources:
+    requests:
+      cpu: 500m
+    limits:
+      cpu: 500m
+
+  # Valid but risky: No limits (can use all available)
+  resources:
+    requests:
+      cpu: 100m
+    # No limits set
+
+  ---
+  For your interview: If you see requests > limits, call it out as a misconfiguration. Shows you understand the relationship!
+
+  Want to find which pod has this backwards config?
+
+> can i use 'get pods -A' and add in the requests/limits to the output? 
+
+⏺ Great question! Unfortunately, kubectl get doesn't have a built-in column for requests/limits, but you can use jsonpath to extract them:
+
+  Option 1: Custom columns (cleanest)
+
+  kubectl get pods -A -o custom-columns=\
+  NAMESPACE:.metadata.namespace,\
+  NAME:.metadata.name,\
+  CPU-REQ:.spec.containers[*].resources.requests.cpu,\
+  CPU-LIM:.spec.containers[*].resources.limits.cpu,\
+  MEM-REQ:.spec.containers[*].resources.requests.memory,\
+  MEM-LIM:.spec.containers[*].resources.limits.memory
+
+  Option 2: Using jsonpath (more flexible)
+
+  # Just CPU
+  kubectl get pods -A -o jsonpath='{range 
+  .items[*]}{.metadata.namespace}{"\t"}{.metadata.name}{"\t"}{.spec.containers[*].resources.requests.cpu}{"\t"}{.spec.containers[*].resources.limits.cpu}{"\n"}{end}'
+
+  Option 3: Quick check per node (what you probably want)
+
+  # See what's consuming resources on a specific node
+  kubectl describe node <node-name> | grep -A 20 "Non-terminated Pods"
+
+  This shows each pod with their requests and limits.
+
+  Option 4: Use a plugin (easiest long-term)
+
+  # Install kubectl resource-capacity plugin
+  kubectl krew install resource-capacity
+
+  # Then use:
+  kubectl resource-capacity --pods --util
+
+  ---
+  For finding your misconfigured pod, I'd recommend:
+  kubectl describe node <node-name> | grep -A 50 "Non-terminated Pods"
+
+  Look for any pod where CPU Request is larger than CPU Limit. That's your culprit!
+
+  Want to try one of these?
+
+> here's what i see from the output in option 1, looks like some of the system pods are note specifying limits: "ingress-nginx        
+ingress-nginx-controller-54df9dfddb-jdgt2        100m     <none>   90Mi     <none>
+introspect           introspect-app-6cfc6d6d76-6rkb2                  100m     200m     64Mi     128Mi
+introspect           introspect-app-6cfc6d6d76-hkhg6                  100m     200m     64Mi     128Mi
+introspect           introspect-app-6cfc6d6d76-pcxz8                  100m     200m     64Mi     128Mi
+kube-system          coredns-66bc5c9577-fnmkt                         100m     <none>   70Mi     170Mi
+kube-system          coredns-66bc5c9577-hwcj6                         100m     <none>   70Mi     170Mi
+kube-system          etcd-gwr-prod-control-plane                      100m     <none>   100Mi    <none>
+kube-system          kindnet-bqt2p                                    100m     100m     50Mi     50Mi
+kube-system          kindnet-hv4sw                                    100m     100m     50Mi     50Mi
+kube-system          kindnet-k24s2                                    100m     100m     50Mi     50Mi
+kube-system          kindnet-kcvw8                                    100m     100m     50Mi     50Mi
+kube-system          kube-apiserver-gwr-prod-control-plane            250m     <none>   <none>   <none>
+kube-system          kube-controller-manager-gwr-prod-control-plane   200m     <none>   <none>   <none>
+kube-system          kube-proxy-9d59r                                 <none>   <none>   <none>   <none>
+kube-system          kube-proxy-c2jb4                                 <none>   <none>   <none>   <none>
+kube-system          kube-proxy-lbgpd                                 <none>   <none>   <none>   <none>
+kube-system          kube-proxy-pgskr                                 <none>   <none>   <none>   <none>
+kube-system          kube-scheduler-gwr-prod-control-plane            100m     <none>   <none>   <none>
+kube-system          metrics-server-576c8c997c-sdrjq                  100m     <none>   200Mi    <none>
+local-path-storage   local-path-provisioner-7b8c8ddbd6-5mgb9          <none>   <none>   <none>   <none>
+n8n                  n8n-866b474874-gx7f7                             250m     500m     256Mi    512Mi
+" 
+
+⏺ Perfect observation! You're seeing a very common pattern in Kubernetes clusters.
+
+  What you're seeing:
+
+  System pods (kube-system) often have:
+  - <none> for limits = unlimited (can use all available resources if needed)
+  - Requests set = reserves minimum resources for scheduling
+
+  This is actually intentional for critical system components!
+
+  ---
+  Why system pods often have no limits:
+
+  Critical components (should never be throttled):
+
+  - kube-apiserver - API requests must always work
+  - kube-controller-manager - Critical cluster operations
+  - kube-scheduler - Must be able to schedule pods
+  - etcd - Database for cluster state
+  - coredns - DNS must always work
+
+  If you limit these and they hit their limit:
+  - API becomes slow → everything breaks
+  - DNS fails → pods can't resolve names
+  - Scheduler throttled → no new pods can be scheduled
+
+  Best effort components:
+
+  - kube-proxy - Has <none> for both (best effort, rarely uses much)
+  - local-path-provisioner - Same, lightweight
+
+  Well-configured:
+
+  - kindnet - Has both requests AND limits (100m/50Mi) - good practice
+  - Your introspect-app - Has both (100m-200m CPU, 64Mi-128Mi memory) - excellent!
+  - n8n - Has both (250m-500m CPU, 256Mi-512Mi memory) - good
+
+  ---
+  Interview takeaway:
+
+  If asked "Why do some pods have no limits?":
+
+  "Critical system components like the API server and etcd often run without limits to ensure they're never throttled during high load. Limiting them could cause cluster 
+  instability. However, application workloads should always have limits set to prevent resource starvation and ensure fair sharing."
+
+  ---
+  So the backwards requests/limits you saw earlier was from adding up all the requests vs all the limits on the node - it's not one pod, it's the aggregate! Many system
+  pods have requests but no limits, so:
+  - Total requests: 1050m
+  - Total limits: 100m (only counting pods that have limits)
+
+  This is actually normal. The node isn't misconfigured - it's just how system pods are designed.
+
+  Make sense?
+
+> is there an easy way to list all of the requests/limits for the pods on a particular node? 
+
+⏺ Yes! Here are the best ways:
+
+  Option 1: kubectl describe node (easiest, built-in)
+
+  kubectl describe node <node-name> | grep -A 50 "Non-terminated Pods"
+
+  This shows a nice table with each pod's requests and limits on that specific node.
+
+  Option 2: Custom columns filtered by node
+
+  kubectl get pods -A -o custom-columns=\
+  NODE:.spec.nodeName,\
+  NAMESPACE:.metadata.namespace,\
+  NAME:.metadata.name,\
+  CPU-REQ:.spec.containers[*].resources.requests.cpu,\
+  CPU-LIM:.spec.containers[*].resources.limits.cpu,\
+  MEM-REQ:.spec.containers[*].resources.requests.memory,\
+  MEM-LIM:.spec.containers[*].resources.limits.memory | grep <node-name>
+
+  Option 3: Field selector + custom columns (most precise)
+
+  kubectl get pods -A --field-selector spec.nodeName=<node-name> -o custom-columns=\
+  NAMESPACE:.metadata.namespace,\
+  NAME:.metadata.name,\
+  CPU-REQ:.spec.containers[*].resources.requests.cpu,\
+  CPU-LIM:.spec.containers[*].resources.limits.cpu,\
+  MEM-REQ:.spec.containers[*].resources.requests.memory,\
+  MEM-LIM:.spec.containers[*].resources.limits.memory
+
+  Option 4: Summary from describe node (quickest)
+
+  kubectl describe node <node-name> | grep -A 5 "Allocated resources"
+
+  Shows just the totals (what you saw before with the percentages).
+
+  ---
+  My recommendation: Use Option 1 (kubectl describe node) - it's built-in, readable, and shows everything you need including pod names, requests, and limits in a nice
+  format.
+
+  Try it and see!
+
+> next on the list. 
+
+⏺ Great! Moving to Scenario 3: ImagePullBackOff
+
+  ImagePullBackOff Practice
+
+  This happens when Kubernetes can't pull the container image. Common causes:
+  - Image doesn't exist
+  - Typo in image name
+  - Private registry without authentication
+  - Network issues
+  - Rate limiting (Docker Hub)
+
+  Test 1: Non-existent image
+
+  kubectl run bad-image --image=nginx:thistagdoesnotexist --namespace=practice
+
+  Your tasks:
+  1. Watch it fail: kubectl get po -n practice
+  2. Check status - should show ImagePullBackOff or ErrImagePull
+  3. Describe the pod - look at events
+  4. What's the exact error message?
+  5. How long does it retry before backing off?
+
+  Test 2: Completely wrong image name
+
+  kubectl run fake-image --image=totallynonexistentimage123456 --namespace=practice
+
+  Your tasks:
+  1. Compare the error message to Test 1
+  2. Is it different for a completely fake image vs. a bad tag?
+  3. Check how Kubernetes handles the backoff (look at restart policy and backoff time in events)
+
+  Test 3: Typo in image name
+
+  kubectl run typo-image --image=ngix --namespace=practice  # note: ngix not nginx
+
+  Your tasks:
+  1. Verify the same ImagePullBackOff behavior
+  2. Fix it by editing the pod (or delete and recreate with correct name)
+
+  ---
+  Key things to observe:
+
+  - ErrImagePull → first attempt fails
+  - ImagePullBackOff → Kubernetes is backing off between retries
+  - Events show exact error: "manifest unknown", "not found", "unauthorized"
+  - The backoff increases: 10s, 20s, 40s, up to 5 minutes
+
+  Interview tip:
+
+  When you see ImagePullBackOff, first check:
+  1. Image name spelling - typos are common!
+  2. Tag exists - use docker pull <image> to verify
+  3. Registry authentication - private registries need imagePullSecrets
+  4. Network connectivity - can nodes reach the registry?
+
+  Try these and let me know what you discover!
+
+> how do I edit the pod? 
+
+⏺ Good question! You have a few options:
+
+  Option 1: kubectl edit (opens in editor)
+
+  kubectl edit pod typo-image -n practice
+
+  This opens the pod spec in your default editor (usually vi/vim). Change ngix to nginx, save and exit.
+
+  However: For pods, many fields are immutable (can't be changed after creation), including the image! You'll get an error like:
+  * spec: Forbidden: pod updates may not change fields other than...
+
+  Option 2: Delete and recreate (most common for pods)
+
+  # Delete the bad pod
+  kubectl delete pod typo-image -n practice
+
+  # Recreate with correct image
+  kubectl run typo-image --image=nginx --namespace=practice
+
+  Option 3: kubectl set image (works for Deployments, not bare Pods)
+
+  # This works for deployments:
+  kubectl set image deployment/my-deploy container-name=nginx:latest -n practice
+
+  # But NOT for standalone pods created with kubectl run
+
+  Option 4: Replace from YAML
+
+  # Export current pod spec
+  kubectl get pod typo-image -n practice -o yaml > typo-fix.yaml
+
+  # Edit the file (change ngix to nginx)
+  # Then replace it
+  kubectl replace --force -f typo-fix.yaml
+
+  The --force flag deletes and recreates the pod.
+
+  ---
+  Why this matters for the interview:
+
+  Pods vs Deployments:
+  - Pod: Image is immutable, must delete/recreate
+  - Deployment: Can update image, triggers rolling update
+
+  This is one reason you almost never use bare Pods in production - you use Deployments so you can update them!
+
+  ---
+  For your practice: Just delete and recreate with the correct image. That's the fastest way!
+
+  kubectl delete pod typo-image -n practice
+  kubectl run typo-image --image=nginx --namespace=practice
+
+  Try it!
+
+> how do I find out the images on the kind servers again? 
+
+⏺ Good question! Here are the ways to see images on kind nodes:
+
+  Option 1: docker exec into the node (quickest)
+
+  # List your kind nodes first
+  docker ps --filter name=gwr-prod
+
+  # Exec into a specific node and list images
+  docker exec -it gwr-prod-control-plane crictl images
+
+  # Or use docker command inside the node
+  docker exec -it gwr-prod-control-plane docker images
+
+  Option 2: Check via kubectl (shows what pods are using)
+
+  # See all images currently in use by pods
+  kubectl get pods -A -o jsonpath='{range .items[*]}{.spec.containers[*].image}{"\n"}{end}' | sort -u
+
+  Option 3: Load a local image into kind
+
+  # If you have a local Docker image you want to use
+  docker pull nginx:latest
+  kind load docker-image nginx:latest --name gwr-prod
+
+  # Verify it's loaded
+  docker exec -it gwr-prod-control-plane crictl images | grep nginx
+
+  ---
+  Most useful for troubleshooting:
+
+  # See images on control-plane node
+  docker exec -it gwr-prod-control-plane crictl images
+
+  # See images on a worker node
+  docker exec -it gwr-prod-worker crictl images
+
+  Note: crictl is the container runtime CLI used by Kubernetes (replaces docker inside nodes).
+
+  ---
+  For your ImagePullBackOff practice: You don't need to check - kind will pull images from Docker Hub automatically. The errors you're seeing are from trying to pull
+  non-existent images, which is exactly what you want for practice!
+
+  Need to check something specific?
+
+> next on the list, onward! 
+
+⏺ Excellent! Hour 1 complete! Moving to Hour 2: Requests & Limits (30 min)
+
+  You've already learned a lot about requests/limits through our discussion. Now let's get hands-on practice!
+
+  ---
+  Requests & Limits Practice
+
+  Exercise 1: Add requests/limits to introspect-app
+
+  Your introspect-app already has some, but let's practice modifying them:
+
+  # Check current deployment
+  kubectl get deployment introspect-app -n introspect -o yaml | grep -A 10 resources
+
+  Task: Edit the deployment to change the values:
+  kubectl edit deployment introspect-app -n introspect
+
+  Try changing to:
+  resources:
+    requests:
+      cpu: 50m      # Lower request
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+  Watch the pods roll out: kubectl get pods -n introspect -w
+
+  ---
+  Exercise 2: Invalid config - limits < requests (should fail)
+
+  Create a pod with invalid resource config:
+
+  # Save as invalid-resources.yaml
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: invalid-resources
+    namespace: practice
+  spec:
+    containers:
+    - name: nginx
+      image: nginx
+      resources:
+        requests:
+          cpu: 500m
+          memory: 256Mi
+        limits:
+          cpu: 100m      # INVALID: less than request!
+          memory: 128Mi  # INVALID: less than request!
+
+  kubectl apply -f invalid-resources.yaml
+
+  What happens? You should get a validation error. Kubernetes won't even create it!
+
+  ---
+  Exercise 3: OOM Kill - memory limit too low
+
+  Create a pod that will exceed its memory limit:
+
+  kubectl run memory-bomb --image=polinux/stress --namespace=practice \
+    --limits=memory=50Mi \
+    --requests=memory=25Mi \
+    -- stress --vm 1 --vm-bytes 100M --vm-hang 30
+
+  Your tasks:
+  1. Watch it get OOMKilled: kubectl get po -n practice -w
+  2. Check events: kubectl describe pod memory-bomb -n practice
+  3. Look for exit code 137 (OOMKilled)
+  4. Check kubectl top pod memory-bomb -n practice (if it lives long enough)
+
+  ---
+  Exercise 4: CPU throttling
+
+  Create a pod that tries to use more CPU than its limit:
+
+  kubectl run cpu-hog --image=polinux/stress --namespace=practice \
+    --limits=cpu=100m \
+    --requests=cpu=50m \
+    -- stress --cpu 2
+
+  Your tasks:
+  1. Pod should stay running (not killed like memory)
+  2. Use kubectl top pod cpu-hog -n practice to see actual usage
+  3. Should show ~100m (throttled at limit, not allowed to exceed)
+  4. Key difference: CPU throttled, memory killed
+
+  ---
+  Exercise 5: Check node capacity
+
+  # See total allocatable resources
+  kubectl describe nodes | grep -A 5 "Allocatable:"
+
+  # See current allocation
+  kubectl describe nodes | grep -A 5 "Allocated resources:"
+
+  # Compare actual usage
+  kubectl top nodes
+
+  Question to answer: What's the difference between allocated (requests) and actual usage?
+
+  ---
+  Key Concepts to Remember:
+
+  | Resource | Request exceeded            | Limit exceeded               |
+  |----------|-----------------------------|------------------------------|
+  | CPU      | Can use more (if available) | Throttled (slowed down)      |
+  | Memory   | Can use more (if available) | Killed (OOMKilled, exit 137) |
+
+  Try these exercises and let me know what you observe!
+
+> I just updated the yaml for exercise 2 and then ran "kubectl rollout restart deployment/introspect-app -n introspect" - but I still see the older limits and requests for 
+cpu when running kubectl describe pod... 
+
+⏺ Good troubleshooting! A few things to check:
+
+  1. Did the rollout actually happen?
+
+  # Check rollout status
+  kubectl rollout status deployment/introspect-app -n introspect
+
+  # Check if new pods were created
+  kubectl get pods -n introspect -o wide
+
+  # Look at the AGE column - should show fresh pods
+
+  2. Which pod are you describing?
+
+  # Make sure you're looking at the NEW pod, not an old one
+  kubectl get pods -n introspect
+
+  # Describe the newest pod (check AGE)
+  kubectl describe pod <newest-pod-name> -n introspect | grep -A 10 "Requests:"
+
+  3. Did your edit actually save?
+
+  # Check what the deployment currently has
+  kubectl get deployment introspect-app -n introspect -o yaml | grep -A 10 resources
+
+  4. Was the edit valid?
+
+  # Check for any deployment events/errors
+  kubectl describe deployment introspect-app -n introspect
+
+  ---
+  Common issues:
+
+  If you edited the YAML file directly (not using kubectl edit), you need to apply it:
+  kubectl apply -f apps/introspect-app/yamls/4-deployment.yaml
+
+  If you used kubectl edit:
+  - Make sure you saved the file (:wq in vim)
+  - Check for validation errors when you saved
+
+  After editing, you can watch the rollout:
+  kubectl get pods -n introspect -w
+
+  You should see:
+  - Old pods terminating
+  - New pods being created
+  - New pods running
+
+  ---
+  Try checking these and let me know what you find! Which method did you use to edit the YAML?
+  ⎿  Interrupted · What should Claude do instead?
+
+> sorry, I meant exercise 1 
+
+⏺ Ah! For Exercise 1, you're updating a valid configuration (not the invalid one from Exercise 2).
+
+  Let me help troubleshoot:
+
+  Check what actually got saved in the deployment:
+
+  # See what the deployment spec currently has
+  kubectl get deployment introspect-app -n introspect -o jsonpath='{.spec.template.spec.containers[0].resources}' | jq
+
+  # Or without jq:
+  kubectl get deployment introspect-app -n introspect -o yaml | grep -A 8 "resources:"
+
+  Then check if new pods were created:
+
+  # Look at pod ages - new ones should be < 1 minute old
+  kubectl get pods -n introspect
+
+  # Describe the NEWEST pod (look at AGE)
+  kubectl describe pod <newest-pod-name> -n introspect | grep -A 8 "Requests:"
+
+  ---
+  Possible issues:
+
+  1. Edit didn't save properly - vim can be tricky, make sure you did :wq
+  2. Looking at old pod - rollout creates new pods but might take a moment to terminate old ones
+  3. Edit was in wrong place - make sure you edited under spec.template.spec.containers[0].resources, not somewhere else in the YAML
+
+  ---
+  Fastest way to verify the deployment was updated:
+  kubectl rollout history deployment/introspect-app -n introspect
+
+  You should see a new revision. If the revision number increased, the deployment was updated.
+
+  What do these commands show?
+
+> well, i edited the pod by updating the yaml and doing a rollout. is that not going to be effective?  better plan to delete the pod and recreate? (seems harsh) 
+
+⏺ Ah, I see the confusion! Let me clarify:
+
+  You did it RIGHT for a Deployment!
+
+  For Deployments:
+  1. Edit the deployment (either kubectl edit or update YAML + kubectl apply)
+  2. Kubernetes automatically rolls out new pods
+  3. kubectl rollout restart forces a rollout even if nothing changed
+
+  You don't need to manually delete pods - the Deployment controller handles that!
+
+  ---
+  The rollout should work automatically:
+
+  When you edited the deployment and did kubectl rollout restart, Kubernetes should have:
+  1. Created new pods with the new resource specs
+  2. Waited for them to be ready
+  3. Terminated old pods
+
+  ---
+  Let's verify what happened:
+
+  # 1. Check if there's a new ReplicaSet (means deployment updated)
+  kubectl get replicasets -n introspect
+
+  # You should see 2: one old (0 desired/ready), one new (3 desired/ready)
+
+  # 2. Check the deployment revision
+  kubectl rollout history deployment/introspect-app -n introspect
+
+  # 3. Check the actual resource values in the deployment
+  kubectl get deployment introspect-app -n introspect -o yaml | grep -A 8 "resources:"
+
+  ---
+  If the values still show old specs:
+
+  That means your edit didn't save to the deployment itself. You might have:
+  - Edited the pod directly (which gets replaced on rollout with deployment's spec)
+  - Edit didn't save properly
+  - Applied the wrong file
+
+  Try this to confirm your edit worked:
+  kubectl describe deployment introspect-app -n introspect | grep -A 10 "Limits:"
+
+  Does this show your new values (50m CPU, 32Mi memory)?
+
+> I see this: "gwr@feldspar yamls % kubectl rollout history deployment/introspect-app -n introspect
+deployment.apps/introspect-app 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+" 
+
+⏺ Perfect! That shows 3 revisions - your edits ARE working! The deployment has been updated twice since creation.
+
+  Now let's verify the current resource values:
+
+  # Check what revision 3 (current) has for resources
+  kubectl get deployment introspect-app -n introspect -o yaml | grep -A 8 "resources:"
+
+  This should show your new values (50m CPU, 32Mi memory if that's what you set).
+
+  ---
+  Then check a running pod:
+
+  # Get the pods and look at their AGE
+  kubectl get pods -n introspect
+
+  # Describe the newest one
+  kubectl describe pod <pod-name> -n introspect | grep -A 8 "Requests:"
+
+  The pod should match the deployment spec.
+
+  ---
+  If they still don't match:
+
+  There might be a timing issue. The rollout might still be in progress:
+
+  # Check rollout status
+  kubectl rollout status deployment/introspect-app -n introspect
+
+  # Force a fresh rollout
+  kubectl rollout restart deployment/introspect-app -n introspect
+
+  # Watch pods being recreated
+  kubectl get pods -n introspect -w
+
+  What do you see when you check the deployment's resources and the newest pod's resources?
+
+> for exercise 4 I get "error: unknown flag: --limits: 
+
+⏺ Ah! The kubectl run command uses different syntax. You need to use -- to separate kubectl flags from container args, and the limits flag format is different:
+
+  Correct syntax for Exercise 4:
+
+  kubectl run cpu-hog --image=polinux/stress --namespace=practice \
+    --limits=cpu=100m,memory=128Mi \
+    --requests=cpu=50m,memory=64Mi \
+    -- stress --cpu 2
+
+  Key difference:
+  - Use commas to separate cpu and memory (no spaces!)
+  - Format: --limits=cpu=100m,memory=128Mi
+
+  ---
+  Alternative: Create a YAML file (cleaner for complex resources)
+
+  # Save as cpu-hog.yaml
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: cpu-hog
+    namespace: practice
+  spec:
+    containers:
+    - name: stress
+      image: polinux/stress
+      args:
+      - stress
+      - --cpu
+      - "2"
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+
+  kubectl apply -f cpu-hog.yaml
+
+  ---
+  Try the corrected kubectl run command and let me know if it works!
+
+> still get the same error. 
+
+⏺ Let me check the exact kubectl run syntax for resource limits. Try this format:
+
+  kubectl run cpu-hog --image=polinux/stress --namespace=practice \
+    --limits='cpu=100m,memory=128Mi' \
+    --requests='cpu=50m,memory=64Mi' \
+    -- stress --cpu 2
+
+  Or without the quotes:
+
+  kubectl run cpu-hog --image=polinux/stress --namespace=practice \
+    --limits cpu=100m,memory=128Mi \
+    --requests cpu=50m,memory=64Mi \
+    -- stress --cpu 2
+
+  ---
+  If that still doesn't work:
+
+  Check your kubectl version - older versions might not support --limits:
+
+  kubectl version --client
+
+  ---
+  Easiest solution: Use YAML instead
+
+  Honestly, for anything with resource limits, YAML is cleaner:
+
+  # Save as cpu-hog.yaml
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: cpu-hog
+    namespace: practice
+  spec:
+    containers:
+    - name: stress
+      image: polinux/stress
+      args: ["stress", "--cpu", "2"]
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+
+  kubectl apply -f cpu-hog.yaml
+
+  What error message are you getting exactly? Copy/paste it so I can see the full error.
+
+> it's running but I see no evidence of issues.  what should I see in logs? 
+
+⏺ Good question! For the CPU throttling test, you won't see errors - the pod runs fine, it's just slowed down.
+
+  What to check:
+
+  1. kubectl top (this is the key!)
+
+  kubectl top pod cpu-hog -n practice
+
+  You should see CPU usage capped at ~100m (or close to it), even though the stress command is trying to use 2 full cores (2000m).
+
+  2. Logs won't show much
+
+  kubectl logs cpu-hog -n practice
+
+  You'll just see stress output - no errors. This is expected! CPU throttling doesn't crash the app, it just makes it slower.
+
+  3. Compare to unlimited
+
+  Create the same pod WITHOUT limits:
+  kubectl run cpu-hog-unlimited --image=polinux/stress --namespace=practice \
+    -- stress --cpu 2
+
+  Then compare:
+  kubectl top pod -n practice
+
+  You should see:
+  - cpu-hog: ~100m (throttled at limit)
+  - cpu-hog-unlimited: much higher usage (maybe 1000m+ if nodes have capacity)
+
+  ---
+  The point of this exercise:
+
+  CPU limits = throttling, not crashing
+  - App keeps running
+  - Just runs slower
+  - No errors in logs
+  - Container doesn't restart
+
+  vs Memory limits = OOMKilled
+  - App gets killed
+  - Exit code 137
+  - Container restarts
+  - Shows up in events
+
+  Does kubectl top pod cpu-hog -n practice show it capped around 100m?
+
+> looks good.  next practice 
+
+⏺ Excellent! Moving to Hour 2: Volume Types Practice (emptyDir, configMap, secret)
+
+  You've been using hostPath for n8n. Now let's practice other volume types!
+
+  ---
+  Volume Types Overview
+
+  | Type      | Lifespan      | Use Case                                           |
+  |-----------|---------------|----------------------------------------------------|
+  | emptyDir  | Pod lifetime  | Temporary scratch space, shared between containers |
+  | configMap | Persistent    | Configuration files, environment-specific settings |
+  | secret    | Persistent    | Passwords, tokens, certificates                    |
+  | hostPath  | Node lifetime | Node-level persistence (what you've been using)    |
+
+  ---
+  Exercise 1: emptyDir (shared scratch space)
+
+  Create a pod with 2 containers sharing an emptyDir volume:
+
+  # Save as emptydir-test.yaml
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: emptydir-test
+    namespace: practice
+  spec:
+    containers:
+    - name: writer
+      image: busybox
+      command: ["/bin/sh", "-c"]
+      args:
+      - while true; do
+          echo "$(date) - Hello from writer" >> /shared/data.txt;
+          sleep 5;
+        done
+      volumeMounts:
+      - name: shared-data
+        mountPath: /shared
+
+    - name: reader
+      image: busybox
+      command: ["/bin/sh", "-c"]
+      args:
+      - while true; do
+          echo "=== Latest content ===";
+          cat /shared/data.txt 2>/dev/null || echo "No data yet";
+          sleep 10;
+        done
+      volumeMounts:
+      - name: shared-data
+        mountPath: /shared
+
+    volumes:
+    - name: shared-data
+      emptyDir: {}
+
+  kubectl apply -f emptydir-test.yaml
+
+  Your tasks:
+  1. Watch both containers start: kubectl get pods -n practice
+  2. Check writer logs: kubectl logs emptydir-test -n practice -c writer
+  3. Check reader logs: kubectl logs emptydir-test -n practice -c reader
+  4. Key point: Reader sees what writer wrote (shared volume!)
+  5. Delete the pod and recreate - data is gone (emptyDir is temporary)
+
+  ---
+  Exercise 2: ConfigMap (configuration files)
+
+  Create a ConfigMap and mount it as a file:
+
+  # Create a ConfigMap with some config data
+  kubectl create configmap app-config -n practice \
+    --from-literal=database_url=postgres://db:5432/myapp \
+    --from-literal=log_level=debug \
+    --from-literal=max_connections=100
+
+  View it:
+  kubectl get configmap app-config -n practice -o yaml
+
+  Now create a pod that uses it:
+
+  # Save as configmap-test.yaml
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: configmap-test
+    namespace: practice
+  spec:
+    containers:
+    - name: app
+      image: busybox
+      command: ["/bin/sh", "-c", "cat /config/database_url && sleep 3600"]
+      volumeMounts:
+      - name: config-volume
+        mountPath: /config
+
+    volumes:
+    - name: config-volume
+      configMap:
+        name: app-config
+
+  kubectl apply -f configmap-test.yaml
+
+  Your tasks:
+  1. Check the logs: kubectl logs configmap-test -n practice
+  2. Exec into the pod: kubectl exec -it configmap-test -n practice -- sh
+  3. Inside the pod: ls -la /config
+  4. Each key becomes a file!
+  5. cat /config/database_url - see the value
+  6. Exit and update the ConfigMap:
+  kubectl edit configmap app-config -n practice
+  # Change database_url value
+  7. Check if pod sees the change (might take 1-2 minutes to sync)
+
+  ---
+  Exercise 3: Secret (sensitive data)
+
+  Create a Secret:
+
+  # Create a generic secret
+  kubectl create secret generic db-credentials -n practice \
+    --from-literal=username=admin \
+    --from-literal=password=supersecret123
+
+  View it (base64 encoded):
+  kubectl get secret db-credentials -n practice -o yaml
+
+  Create a pod that uses it:
+
+  # Save as secret-test.yaml
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: secret-test
+    namespace: practice
+  spec:
+    containers:
+    - name: app
+      image: busybox
+      command: ["/bin/sh", "-c"]
+      args:
+      - echo "Username: $(cat /secrets/username)";
+        echo "Password: $(cat /secrets/password)";
+        sleep 3600
+      volumeMounts:
+      - name: secret-volume
+        mountPath: /secrets
+        readOnly: true
+
+    volumes:
+    - name: secret-volume
+      secret:
+        secretName: db-credentials
+
+  kubectl apply -f secret-test.yaml
+
+  Your tasks:
+  1. Check logs: kubectl logs secret-test -n practice
+  2. Values are decoded automatically in the pod
+  3. Exec in: kubectl exec -it secret-test -n practice -- sh
+  4. ls -la /secrets - see the files
+  5. cat /secrets/password - readable plaintext!
+  6. Exit and check the secret in YAML - it's base64 encoded there
+
+  ---
+  Key Differences for Interview:
+
+  emptyDir:
+  - Lives only as long as the pod
+  - Shared between containers in same pod
+  - Lost when pod is deleted
+
+  configMap:
+  - Persistent (survives pod deletion)
+  - For non-sensitive config
+  - Can be updated without recreating pods
+
+  secret:
+  - Persistent
+  - For sensitive data
+  - Base64 encoded at rest
+  - Mounted as files or env vars
+
+  Try these exercises and let me know what you discover!
+
+> what's the difference between creating pod yamls and deployment yamls 
+
+⏺ Great question! This is critical for understanding Kubernetes.
+
+  ---
+  Pod vs Deployment YAML
+
+  Pod YAML (kind: Pod)
+
+  - Creates a single pod, that's it
+  - No management layer
+  - If it dies, it's gone (unless manually recreated)
+  - No rolling updates
+  - No scaling
+  - Good for: one-off testing, debugging, jobs
+
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: my-app
+  spec:
+    containers:
+    - name: nginx
+      image: nginx
+
+  Deployment YAML (kind: Deployment)
+
+  - Creates a ReplicaSet, which creates pods
+  - Management layer handles pod lifecycle
+  - If pod dies, it's automatically recreated
+  - Rolling updates when you change image/config
+  - Can scale replicas up/down
+  - Good for: production workloads, anything that needs to stay running
+
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: my-app
+  spec:
+    replicas: 3
+    selector:
+      matchLabels:
+        app: my-app
+    template:
+      metadata:
+        labels:
+          app: my-app
+      spec:
+        containers:
+        - name: nginx
+          image: nginx
+
+  ---
+  What happens when you delete a pod?
+
+  Pod (standalone):
+
+  kubectl delete pod my-app
+  # Pod is gone forever
+
+  Deployment:
+
+  kubectl delete pod my-app-abc123
+  # Deployment immediately creates a new pod to replace it!
+
+  ---
+  Key Differences Table:
+
+  | Feature           | Pod      | Deployment             |
+  |-------------------|----------|------------------------|
+  | Auto-restart      | ❌ No     | ✅ Yes                  |
+  | Scaling           | ❌ No     | ✅ kubectl scale        |
+  | Rolling updates   | ❌ No     | ✅ Yes                  |
+  | Rollback          | ❌ No     | ✅ kubectl rollout undo |
+  | Self-healing      | ❌ No     | ✅ Yes                  |
+  | Use in production | ❌ Rarely | ✅ Always               |
+
+  ---
+  Structure Difference:
+
+  Pod YAML - Direct spec:
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: my-pod
+  spec:
+    containers:  # <-- Direct container spec
+    - name: nginx
+      image: nginx
+
+  Deployment YAML - Template wrapping:
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: my-deployment
+  spec:
+    replicas: 3
+    selector:
+      matchLabels:
+        app: my-app
+    template:        # <-- Pod template starts here
+      metadata:
+        labels:
+          app: my-app
+      spec:
+        containers:  # <-- Same container spec, but nested
+        - name: nginx
+          image: nginx
+
+  Notice the Deployment has:
+  - replicas: how many pods to run
+  - selector: which pods this deployment manages (must match template labels)
+  - template: the pod specification (same as a Pod YAML, but nested)
+
+  ---
+  When to use each:
+
+  Use Pod directly:
+  - Quick testing: kubectl run test --image=nginx
+  - One-time jobs
+  - Debugging scenarios (like your practice exercises!)
+  - Learning/experimentation
+
+  Use Deployment:
+  - Any real application
+  - Anything that needs to stay running
+  - When you want multiple replicas
+  - Production workloads
+  - When you might need to update the image
+
+  ---
+  For your interview:
+
+  If asked "Why use a Deployment instead of a Pod?":
+
+  "Deployments provide a management layer that handles pod lifecycle, self-healing, rolling updates, and scaling. If a bare pod fails, it's gone. If a pod managed by a 
+  Deployment fails, the Deployment automatically creates a replacement. For production workloads, you almost always want a Deployment, not a bare Pod."
+
+  ---
+  Does this clarify the difference? Want to convert one of your practice pods to a deployment to see the difference?
+
+> exercise 2 worked well when I accessed the shell, but the logs remained empty.  thoughts? 
+
+⏺ Good observation! The issue is the command in the pod spec:
+
+  command: ["/bin/sh", "-c", "cat /config/database_url && sleep 3600"]
+
+  This runs once when the container starts, then sleeps. The output goes to stdout, but by the time you check logs, it's already done and might not show up, or the timing
+  is off.
+
+  ---
+  To see the logs, try:
+
+  Option 1: Check logs immediately after creation
+
+  kubectl logs configmap-test -n practice
+
+  If you wait too long, the output might be flushed or not captured.
+
+  Option 2: Use a loop to keep writing logs
+
+  Update the pod to continuously output:
+
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: configmap-test
+    namespace: practice
+  spec:
+    containers:
+    - name: app
+      image: busybox
+      command: ["/bin/sh", "-c"]
+      args:
+      - while true; do
+          echo "=== Config values ===";
+          cat /config/database_url;
+          echo "";
+          cat /config/log_level;
+          echo "";
+          cat /config/max_connections;
+          sleep 10;
+        done
+      volumeMounts:
+      - name: config-volume
+        mountPath: /config
+
+    volumes:
+    - name: config-volume
+      configMap:
+        name: app-config
+
+  Delete and recreate:
+  kubectl delete pod configmap-test -n practice
+  kubectl apply -f configmap-test.yaml
+
+  Now logs should continuously update every 10 seconds:
+  kubectl logs configmap-test -n practice -f
+
+  ---
+  Why this happens:
+
+  - Logs = stdout/stderr from the container process
+  - Your original command ran once and went silent (just sleeping)
+  - exec works because you're opening a new shell session
+
+  For practice/debugging, using loops helps you see continuous output in logs!
+
+  Want to update it and try again?
+
+> ok, next on the list. 
+  ⎿  Interrupted · What should Claude do instead?
+
+> actually, let's skip to the HPA/VPA work 
+
+⏺ Perfect! Moving to Hour 3: HPA/VPA Autoscaling Concepts
+
+  ---
+  Autoscaling Overview
+
+  Kubernetes has two main autoscaling types for pods:
+
+  |                | HPA (Horizontal)                  | VPA (Vertical)                   |
+  |----------------|-----------------------------------|----------------------------------|
+  | What it scales | Number of replicas                | CPU/memory requests & limits     |
+  | When to use    | Stateless apps that can scale out | Stateful apps, single instances  |
+  | Requires       | Metrics-server                    | VPA controller (not built-in)    |
+  | How it works   | Adds/removes pods                 | Restarts pods with new resources |
+
+  ---
+  HPA (Horizontal Pod Autoscaler)
+
+  Concept:
+
+  - Watches metrics (CPU, memory, custom metrics)
+  - Adds more pods when usage is high
+  - Removes pods when usage is low
+  - Works with Deployments, ReplicaSets, StatefulSets
+
+  Requirements:
+
+  1. ✅ Metrics-server installed (you have this!)
+  2. ✅ Resources requests must be defined (scheduler needs baseline)
+  3. ✅ Deployment with at least 1 replica
+
+  How it calculates:
+
+  desiredReplicas = ceil(currentReplicas × (currentMetric / targetMetric))
+
+  Example: If current CPU is 80% and target is 50%:
+  desiredReplicas = 3 × (80/50) = 4.8 → 5 pods
+
+  ---
+  HPA Practice Exercise
+
+  Step 1: Create a deployment to autoscale
+
+  # Save as hpa-demo.yaml
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: hpa-demo
+    namespace: practice
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: hpa-demo
+    template:
+      metadata:
+        labels:
+          app: hpa-demo
+      spec:
+        containers:
+        - name: php-apache
+          image: registry.k8s.io/hpa-example
+          ports:
+          - containerPort: 80
+          resources:
+            requests:
+              cpu: 200m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+  ---
+  apiVersion: v1
+  kind: Service
+  metadata:
+    name: hpa-demo
+    namespace: practice
+  spec:
+    selector:
+      app: hpa-demo
+    ports:
+    - port: 80
+
+  kubectl apply -f hpa-demo.yaml
+
+  Step 2: Create an HPA
+
+  # Create HPA that targets 50% CPU utilization
+  kubectl autoscale deployment hpa-demo -n practice \
+    --cpu-percent=50 \
+    --min=1 \
+    --max=10
+
+  Or via YAML:
+  # Save as hpa.yaml
+  apiVersion: autoscaling/v2
+  kind: HorizontalPodAutoscaler
+  metadata:
+    name: hpa-demo
+    namespace: practice
+  spec:
+    scaleTargetRef:
+      apiVersion: apps/v1
+      kind: Deployment
+      name: hpa-demo
+    minReplicas: 1
+    maxReplicas: 10
+    metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+  Step 3: Check HPA status
+
+  # View HPA
+  kubectl get hpa -n practice
+
+  # Watch it (auto-updates)
+  kubectl get hpa -n practice -w
+
+  # Detailed view
+  kubectl describe hpa hpa-demo -n practice
+
+  You should see:
+  NAME       REFERENCE             TARGETS   MINPODS   MAXPODS   REPLICAS
+  hpa-demo   Deployment/hpa-demo   0%/50%    1         10        1
+
+  Step 4: Generate load to trigger scaling
+
+  Open a new terminal and generate load:
+  # Run a load generator pod
+  kubectl run load-generator -n practice --image=busybox --restart=Never \
+    -- /bin/sh -c "while true; do wget -q -O- http://hpa-demo.practice.svc.cluster.local; done"
+
+  Step 5: Watch the magic happen
+
+  In your original terminal:
+  # Watch HPA scale up
+  kubectl get hpa -n practice -w
+
+  # In another terminal, watch pods being created
+  kubectl get pods -n practice -w
+
+  # Watch actual CPU usage
+  kubectl top pods -n practice -l app=hpa-demo
+
+  You should see:
+  1. CPU usage increase (from ~0% to >50%)
+  2. HPA trigger scaling (REPLICAS count goes up)
+  3. New pods being created
+  4. Load distributed across pods
+  5. CPU per pod drops back down
+
+  Step 6: Stop load and watch scale down
+
+  # Delete the load generator
+  kubectl delete pod load-generator -n practice
+
+  # Watch HPA scale back down (takes ~5 minutes by default)
+  kubectl get hpa -n practice -w
+
+  ---
+  VPA (Vertical Pod Autoscaler)
+
+  Concept:
+
+  - Watches actual resource usage over time
+  - Recommends or automatically adjusts requests/limits
+  - Restarts pods to apply new values
+  - Good for apps where you don't know right-sizing
+
+  Installation Required:
+
+  VPA is not built-in to Kubernetes. You'd need to install it:
+  # Not doing this now, just for reference
+  git clone https://github.com/kubernetes/autoscaler.git
+  cd autoscaler/vertical-pod-autoscaler
+  ./hack/vpa-up.sh
+
+  VPA Modes:
+
+  1. Off - Only recommend, don't change anything
+  2. Initial - Set resources on pod creation only
+  3. Recreate - Update resources, restart pods as needed
+  4. Auto - Full automation
+
+  When to use VPA vs HPA:
+
+  Use HPA when:
+  - Stateless applications
+  - Can handle multiple replicas
+  - Need to handle traffic spikes quickly
+  - Examples: web servers, APIs, microservices
+
+  Use VPA when:
+  - Stateful applications (databases)
+  - Can't scale horizontally easily
+  - Single instance requirement
+  - Don't know the right resource values
+  - Examples: Redis, PostgreSQL, single-instance apps
+
+  Can use both together!
+  - HPA scales replicas based on CPU/memory
+  - VPA adjusts requests/limits for each replica
+  - But be careful - they can conflict
+
+  ---
+  Key Interview Points:
+
+  HPA:
+
+  - Requires metrics-server
+  - Needs requests defined (no requests = can't calculate %)
+  - Default scale-up: 3 minutes, scale-down: 5 minutes
+  - Can use custom metrics (Prometheus, etc.)
+  - Formula: current × (actual / target)
+
+  VPA:
+
+  - Not built-in, requires installation
+  - Restarts pods (can cause downtime)
+  - Good for right-sizing over time
+  - Has recommendation mode (safe to try)
+
+  When asked "How would you scale this app?"
+
+  1. Is it stateless? → HPA
+  2. Is it stateful or single instance? → VPA
+  3. Do you know the right resources? → Manual tuning + HPA
+  4. Don't know right resources? → VPA in recommendation mode first
+
+  ---
+  Your tasks:
+  1. Try the HPA exercise above
+  2. Observe scaling behavior
+  3. Check kubectl explain hpa to see available options
+  4. Understand the relationship between requests, limits, and autoscaling
+
+  Let me know what you observe when you run the HPA demo!
+
+  Todos
+  ☒ Hour 1: Deploy introspect-app as baseline
+  ☒ Hour 1: Practice CrashLoopBackOff scenarios
+  ☒ Hour 1: Practice Pending Pod scenarios
+  ☒ Hour 1: Practice ImagePullBackOff scenarios
+  ☒ Hour 2: Master Requests & Limits concepts
+  ☒ Hour 2: Practice different volume types (emptyDir, configMap, secret)
+  ☒ Hour 2: Review kubectl subtleties (apply vs create, Pod vs Deployment)
+  ☐ Hour 3: Study HPA/VPA autoscaling concepts
+  ☐ Hour 3: Practice kubectl shortcuts and speed drills
+  ☐ Hour 3: Final mental prep and review troubleshooting workflows
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle)                                                       ✗ Auto-update failed · Try claude doctor or npm i -g @anthropic-ai/claude-code
+

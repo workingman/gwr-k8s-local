@@ -1,0 +1,94 @@
+# Kubernetes Ingress Architecture for Cost-Effective External Access
+
+  ## Problem
+  Each Kubernetes Service with `type: LoadBalancer` creates a separate cloud load balancer (~$18/mo per service on GKE). Multiple
+  apps = multiple load balancers = escalating costs.
+
+  ## Solution
+  Use a single nginx-ingress-controller with one LoadBalancer, then route all apps via Ingress resources.
+
+  ## Architecture
+  Internet
+     ↓
+  [Single Cloud LB] ← $18/mo (ONE for all apps)
+     ↓
+  [nginx-ingress-controller pods] ← Routes by hostname
+     ↓
+     ├─→ app1.example.com → app1-service (ClusterIP)
+     ├─→ app2.example.com → app2-service (ClusterIP)
+     └─→ app3.example.com → app3-service (ClusterIP)
+
+  ## Implementation Pattern
+
+  **1. Install nginx-ingress-controller (one-time)**
+  ```bash
+  helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+  helm install nginx-ingress ingress-nginx/ingress-nginx \
+    --namespace ingress-nginx \
+    --create-namespace
+  This creates ONE LoadBalancer Service with external IP.
+
+  2. For each application
+  - Service: type: ClusterIP (internal only, FREE)
+  - Create Ingress resource with ingressClassName: nginx
+  - Point DNS to nginx's external IP
+
+  3. DNS Setup
+  All domains point to the same external IP (nginx-ingress LoadBalancer):
+  app1.example.com     → A → 34.123.45.67
+  app2.example.com     → A → 34.123.45.67
+  headlamp.example.com → A → 34.123.45.67
+
+  Service Definition (Per App)
+
+  # Service - ClusterIP (not LoadBalancer!)
+  apiVersion: v1
+  kind: Service
+  metadata:
+    name: my-app
+  spec:
+    type: ClusterIP
+    ports:
+    - port: 80
+    selector:
+      app: my-app
+  ---
+  # Ingress - Routing rule
+  apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    name: my-app
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod  # Optional: Auto TLS
+  spec:
+    ingressClassName: nginx
+    rules:
+    - host: my-app.example.com
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: my-app
+              port:
+                number: 80
+    tls:
+    - hosts:
+      - my-app.example.com
+      secretName: my-app-tls
+
+  Cost Comparison
+
+  - Without nginx: N apps × $18/mo = expensive
+  - With nginx: $18/mo total for unlimited apps
+  - Savings: $18 × (N-1) per month
+
+  Key Points for Infrastructure Code
+
+  1. nginx-ingress-controller is the ONLY resource that should create a LoadBalancer
+  2. All application Services should be type: ClusterIP
+  3. All external routing happens via Ingress resources with ingressClassName: nginx
+  4. Single external IP serves all applications (nginx routes by HTTP Host header)
+  5. Works the same on GKE, EKS, AKS (standard pattern)
+

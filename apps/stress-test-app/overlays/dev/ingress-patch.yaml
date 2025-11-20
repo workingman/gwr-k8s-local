@@ -4,9 +4,8 @@ metadata:
   name: stress-test-ingress
   namespace: practice
 spec:
-  ingressClassName: nginx
   rules:
-  - host: stress-test.local
+  - host: stress-test.local  # For kind cluster with /etc/hosts
     http:
       paths:
       - path: /

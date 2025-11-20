@@ -46,10 +46,10 @@ spec:
         resources:
           requests:
             memory: "64Mi"
-            cpu: "100m"
+            cpu: "57m"
           limits:
             memory: "128Mi"
-            cpu: "200m"
+            cpu: "103m"
         livenessProbe:
           httpGet:
             path: /health

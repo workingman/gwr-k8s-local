@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: configmap-test
+  namespace: practice
+spec:
+  containers:
+  - name: app
+    image: busybox
+    command: ["/bin/sh", "-c"]
+    args:
+    - while true; do
+        echo "=== Config values ===";
+        cat /config/database_url;
+        echo "";
+        cat /config/log_level;
+        echo "";
+        cat /config/max_connections;
+        sleep 2;
+      done
+
+    volumeMounts:
+    - name: config-volume
+      mountPath: /config
+
+  volumes:
+  - name: config-volume
+    configMap:
+      name: app-config

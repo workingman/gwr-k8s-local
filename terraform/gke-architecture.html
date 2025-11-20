@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GKE Cluster Architecture - dgbi-projects</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1, h2 {
+            color: #1a73e8;
+        }
+        .diagram-container {
+            background: white;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .info-box {
+            background: #e8f0fe;
+            border-left: 4px solid #1a73e8;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border-radius: 3px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #1a73e8;
+            color: white;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        code {
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌐 GKE Cluster Architecture Diagram</h1>
+    <p><strong>Project:</strong> dgbi-projects | <strong>Cluster:</strong> gwr-prod-gke | <strong>Location:</strong> northamerica-northeast1-a (Montreal)</p>
+
+    <div class="info-box">
+        <h3>📊 Quick Stats</h3>
+        <ul>
+            <li><strong>Cluster Type:</strong> Zonal GKE Cluster</li>
+            <li><strong>Node Pool:</strong> e2-micro Spot VMs (2 vCPU, 1GB RAM)</li>
+            <li><strong>Autoscaling:</strong> 0-3 nodes</li>
+            <li><strong>Cost:</strong> ~$73/month (control plane) + ~$2.50/node/month</li>
+        </ul>
+    </div>
+
+    <h2>1. Overall Architecture</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph Internet["🌍 Internet"]
+        User["👤 User<br/>(Your Laptop)"]
+        External["🌐 External Clients"]
+    end
+
+    subgraph GCP["☁️ Google Cloud Platform - dgbi-projects"]
+        subgraph VPC["🔷 VPC Network: gwr-prod-gke-vpc<br/>10.0.0.0/24"]
+            subgraph Subnet["📡 Subnet: gwr-prod-gke-subnet<br/>Primary: 10.0.0.0/24<br/>Pods: 10.244.0.0/16<br/>Services: 10.96.0.0/16"]
+
+                subgraph GKE["⚙️ GKE Cluster: gwr-prod-gke"]
+                    ControlPlane["🎛️ Control Plane<br/>(Managed by Google)<br/>API Server, etcd, Scheduler"]
+
+                    subgraph NodePool["📦 Node Pool: gwr-prod-gke-node-pool<br/>e2-micro Spot VMs<br/>Autoscaling: 0-3 nodes"]
+                        Node1["🖥️ Node 1<br/>e2-micro<br/>10.0.0.x"]
+                        Node2["🖥️ Node 2<br/>e2-micro<br/>10.0.0.x"]
+                        Node3["🖥️ Node 3<br/>e2-micro<br/>10.0.0.x"]
+                    end
+
+                    subgraph Components["📊 Cluster Components"]
+                        Autoscaler["🔄 Cluster Autoscaler<br/>(Adds/removes nodes)"]
+                        HPA["📈 HPA<br/>(Scales pods)"]
+                        Monitoring["📡 Cloud Monitoring<br/>(Metrics & Logs)"]
+                    end
+                end
+
+                LB["⚖️ Google Cloud<br/>Load Balancer<br/>(Created by Ingress)"]
+            end
+        end
+    end
+
+    User -->|kubectl| ControlPlane
+    External -->|HTTPS| LB
+    LB -->|Route to Service| Node1
+    LB -->|Route to Service| Node2
+    LB -->|Route to Service| Node3
+    ControlPlane -.->|Manages| Node1
+    ControlPlane -.->|Manages| Node2
+    ControlPlane -.->|Manages| Node3
+    Autoscaler -.->|Scales| NodePool
+    HPA -.->|Scales Pods| Node1
+    Monitoring -.->|Collects Metrics| GKE
+
+    style VPC fill:#e8f5e9
+    style GKE fill:#fff3e0
+    style ControlPlane fill:#bbdefb
+    style NodePool fill:#ffe0b2
+    style Components fill:#f3e5f5
+    style LB fill:#ffcdd2
+        </div>
+    </div>
+
+    <h2>2. Network Flow: External Request → Pod</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph LR
+    Client["👤 Client<br/>Internet"]
+    -->|"1. HTTPS Request<br/>example.com"| LB["⚖️ Google Cloud<br/>Load Balancer<br/>(External IP)"]
+
+    LB -->|"2. Route based on<br/>Ingress rules"| Ingress["🚪 Ingress Controller<br/>(GKE Ingress)"]
+
+    Ingress -->|"3. Forward to<br/>ClusterIP"| Service["🔌 Kubernetes Service<br/>ClusterIP<br/>10.96.x.x"]
+
+    Service -->|"4. Load balance<br/>to Pod IP"| Pod1["📦 Pod 1<br/>10.244.0.x"]
+    Service -->|"4. Load balance<br/>to Pod IP"| Pod2["📦 Pod 2<br/>10.244.0.y"]
+    Service -->|"4. Load balance<br/>to Pod IP"| Pod3["📦 Pod 3<br/>10.244.0.z"]
+
+    style LB fill:#ffcdd2
+    style Ingress fill:#c5cae9
+    style Service fill:#b2dfdb
+    style Pod1 fill:#c8e6c9
+    style Pod2 fill:#c8e6c9
+    style Pod3 fill:#c8e6c9
+        </div>
+    </div>
+
+    <h2>3. Autoscaling Architecture</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph Autoscaling["🔄 Autoscaling Components"]
+
+        subgraph ClusterLevel["📊 Node-Level Autoscaling"]
+            CA["🎯 Cluster Autoscaler<br/>(Managed by GKE)"]
+            CA_Logic["Logic:<br/>• Pods can't be scheduled? → Add node<br/>• Node underutilized 10+ min? → Remove node<br/>• Range: 0-3 nodes"]
+        end
+
+        subgraph PodLevel["📈 Pod-Level Autoscaling"]
+            HPA_Component["🎚️ HPA Controller<br/>(Horizontal Pod Autoscaler)"]
+            HPA_Logic["Logic:<br/>• CPU > 70%? → Add replica<br/>• CPU < 30%? → Remove replica<br/>• Based on resource requests"]
+        end
+
+        subgraph Monitoring["📡 Metrics"]
+            Metrics["📊 Cloud Monitoring<br/>• Node utilization<br/>• Pod CPU/Memory<br/>• Pending pods"]
+        end
+    end
+
+    subgraph Cluster["⚙️ GKE Cluster"]
+        Nodes["🖥️ Node Pool<br/>(0-3 nodes)"]
+        Pods["📦 Pods<br/>(1-N replicas)"]
+    end
+
+    CA --> CA_Logic
+    CA_Logic --> Nodes
+    HPA_Component --> HPA_Logic
+    HPA_Logic --> Pods
+    Metrics -.->|Informs| CA
+    Metrics -.->|Informs| HPA_Component
+
+    style CA fill:#81c784
+    style HPA_Component fill:#64b5f6
+    style Metrics fill:#ffb74d
+    style Nodes fill:#e0e0e0
+    style Pods fill:#fff9c4
+        </div>
+    </div>
+
+    <h2>4. IP Address Allocation</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Network Type</th>
+                <th>CIDR Range</th>
+                <th>Purpose</th>
+                <th>Example IPs</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>VPC Primary</strong></td>
+                <td><code>10.0.0.0/24</code></td>
+                <td>Node IP addresses</td>
+                <td>10.0.0.2 - 10.0.0.254 (253 addresses)</td>
+            </tr>
+            <tr>
+                <td><strong>Pod Network</strong></td>
+                <td><code>10.244.0.0/16</code></td>
+                <td>Pod IP addresses (secondary range)</td>
+                <td>10.244.0.1 - 10.244.255.254 (65,534 pods)</td>
+            </tr>
+            <tr>
+                <td><strong>Service Network</strong></td>
+                <td><code>10.96.0.0/16</code></td>
+                <td>ClusterIP services (secondary range)</td>
+                <td>10.96.0.1 - 10.96.255.254 (65,534 services)</td>
+            </tr>
+            <tr>
+                <td><strong>External IPs</strong></td>
+                <td>Google-managed</td>
+                <td>Load Balancer public IPs</td>
+                <td>Assigned by GCP (e.g., 34.95.x.x)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>5. Component Details</h2>
+
+    <h3>Control Plane (Managed by Google)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Component</th>
+                <th>Purpose</th>
+                <th>High Availability</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>kube-apiserver</strong></td>
+                <td>API endpoint for kubectl and cluster components</td>
+                <td>✅ Multiple replicas</td>
+            </tr>
+            <tr>
+                <td><strong>etcd</strong></td>
+                <td>Cluster state database</td>
+                <td>✅ Replicated</td>
+            </tr>
+            <tr>
+                <td><strong>kube-scheduler</strong></td>
+                <td>Assigns pods to nodes</td>
+                <td>✅ Leader election</td>
+            </tr>
+            <tr>
+                <td><strong>kube-controller-manager</strong></td>
+                <td>Manages deployments, replica sets, etc.</td>
+                <td>✅ Leader election</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Node Components (On each worker node)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Component</th>
+                <th>Purpose</th>
+                <th>Runs As</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>kubelet</strong></td>
+                <td>Manages pods on the node</td>
+                <td>System process</td>
+            </tr>
+            <tr>
+                <td><strong>kube-proxy</strong></td>
+                <td>Network proxy for services</td>
+                <td>DaemonSet</td>
+            </tr>
+            <tr>
+                <td><strong>Container Runtime</strong></td>
+                <td>Runs containers (containerd)</td>
+                <td>System process</td>
+            </tr>
+            <tr>
+                <td><strong>Cloud Monitoring Agent</strong></td>
+                <td>Collects metrics and logs</td>
+                <td>DaemonSet</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>6. Storage Architecture</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph Application["📱 Application"]
+        Pod["📦 Pod"]
+    end
+
+    subgraph K8s["⚙️ Kubernetes"]
+        PVC["📋 PersistentVolumeClaim<br/>(10Gi request)"]
+        PV["💾 PersistentVolume<br/>(Auto-provisioned)"]
+        SC["⚙️ StorageClass<br/>(standard)"]
+    end
+
+    subgraph GCP_Storage["☁️ GCP Storage"]
+        PD["💿 GCE Persistent Disk<br/>(10GB, pd-standard)<br/>Survives pod/node deletion"]
+    end
+
+    Pod -->|Mounts| PVC
+    PVC -->|Bound to| PV
+    PV -->|Uses| SC
+    SC -->|Provisions| PD
+    PD -.->|Attached to| Node["🖥️ Node<br/>(wherever pod runs)"]
+
+    style Pod fill:#c8e6c9
+    style PVC fill:#b2dfdb
+    style PV fill:#80cbc4
+    style SC fill:#4db6ac
+    style PD fill:#00897b
+    style Node fill:#e0e0e0
+        </div>
+    </div>
+
+    <div class="info-box">
+        <h3>💡 Storage Notes</h3>
+        <ul>
+            <li><strong>No hostPath mounts:</strong> GKE uses GCE Persistent Disks instead of local storage</li>
+            <li><strong>Dynamic provisioning:</strong> PVs are automatically created when you create a PVC</li>
+            <li><strong>Storage classes:</strong> <code>standard</code> (HDD), <code>premium-rwo</code> (SSD)</li>
+            <li><strong>Persistence:</strong> Disks survive pod deletion and can be reattached</li>
+            <li><strong>Cost:</strong> ~$0.04/GB/month for standard disks</li>
+        </ul>
+    </div>
+
+    <h2>7. Cost Breakdown</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Component</th>
+                <th>Cost</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Control Plane</strong></td>
+                <td>~$0.10/hour (~$73/month)</td>
+                <td>Always running (managed by Google)</td>
+            </tr>
+            <tr>
+                <td><strong>Node (e2-micro Spot)</strong></td>
+                <td>~$0.0035/hour (~$2.50/month per node)</td>
+                <td>Only when nodes are running (0-3 nodes)</td>
+            </tr>
+            <tr>
+                <td><strong>Persistent Disk</strong></td>
+                <td>~$0.04/GB/month</td>
+                <td>10GB = $0.40/month per disk</td>
+            </tr>
+            <tr>
+                <td><strong>Load Balancer</strong></td>
+                <td>~$18/month</td>
+                <td>Per Ingress with external IP</td>
+            </tr>
+            <tr>
+                <td><strong>Network Egress</strong></td>
+                <td>$0.12/GB (first 1GB free)</td>
+                <td>Outbound internet traffic</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="info-box">
+        <h3>💰 Example Monthly Costs</h3>
+        <ul>
+            <li><strong>0 nodes:</strong> $73 (control plane only)</li>
+            <li><strong>1 node, 24/7:</strong> $73 + $2.50 = <strong>$75.50</strong></li>
+            <li><strong>1 node, 8hrs/day:</strong> $73 + $0.84 = <strong>$73.84</strong></li>
+            <li><strong>3 nodes, 24/7:</strong> $73 + $7.50 = <strong>$80.50</strong></li>
+            <li><strong>With Load Balancer:</strong> Add ~$18/month</li>
+        </ul>
+    </div>
+
+    <h2>8. Security & Access</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph Access["🔐 Access Methods"]
+        You["👤 You<br/>(geoff@dgbi.ca)"]
+
+        subgraph AuthN["🔑 Authentication"]
+            gcloud["gcloud CLI<br/>(OAuth)"]
+            kubectl_auth["kubectl<br/>(GKE credentials)"]
+        end
+
+        subgraph AuthZ["🛡️ Authorization"]
+            IAM["Google Cloud IAM<br/>(Project-level)"]
+            RBAC["Kubernetes RBAC<br/>(Cluster-level)"]
+        end
+    end
+
+    subgraph Cluster["⚙️ GKE Cluster"]
+        API["🎛️ API Server<br/>(Control Plane)"]
+        Workload["📦 Workloads"]
+    end
+
+    You -->|Authenticate| gcloud
+    gcloud -->|Get credentials| kubectl_auth
+    kubectl_auth -->|Authorize| IAM
+    IAM -->|Check permissions| RBAC
+    RBAC -->|Allow/Deny| API
+    API -->|Manage| Workload
+
+    style You fill:#e1bee7
+    style gcloud fill:#ce93d8
+    style IAM fill:#ba68c8
+    style RBAC fill:#ab47bc
+    style API fill:#9c27b0
+        </div>
+    </div>
+
+    <h2>9. Monitoring & Observability</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Tool</th>
+                <th>Command</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Node Metrics</strong></td>
+                <td>Cloud Monitoring</td>
+                <td><code>kubectl top nodes</code></td>
+            </tr>
+            <tr>
+                <td><strong>Pod Metrics</strong></td>
+                <td>Cloud Monitoring</td>
+                <td><code>kubectl top pods -A</code></td>
+            </tr>
+            <tr>
+                <td><strong>Logs</strong></td>
+                <td>Cloud Logging</td>
+                <td><code>kubectl logs &lt;pod&gt;</code> or GCP Console</td>
+            </tr>
+            <tr>
+                <td><strong>Events</strong></td>
+                <td>Kubernetes Events</td>
+                <td><code>kubectl get events -A</code></td>
+            </tr>
+            <tr>
+                <td><strong>Cluster Health</strong></td>
+                <td>GKE Dashboard</td>
+                <td><code>gcloud console workloads</code></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>10. Operations Workflow</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph LR
+    subgraph Dev["💻 Development"]
+        Start["🟢 Start Session<br/>./scripts/gke-launch.sh"]
+        Check["🔍 Check Context<br/>./scripts/current-context.sh"]
+        Switch["🔄 Switch Context<br/>./scripts/gke-connect.sh"]
+    end
+
+    subgraph Work["⚙️ Working"]
+        Deploy["📦 Deploy Apps<br/>kubectl apply -f"]
+        Scale["📈 Auto-scaling<br/>Cluster Autoscaler adds nodes"]
+        Monitor["📊 Monitor<br/>kubectl top nodes/pods"]
+    end
+
+    subgraph Save["💰 Save Money"]
+        Shutdown["🛑 Shutdown<br/>./scripts/gke-shutdown.sh<br/>(0 nodes)"]
+        Destroy["💥 Destroy<br/>terraform destroy<br/>(delete everything)"]
+    end
+
+    Start --> Check
+    Check --> Switch
+    Switch --> Deploy
+    Deploy --> Scale
+    Scale --> Monitor
+    Monitor --> Shutdown
+    Shutdown -.->|"If not using<br/>for weeks"| Destroy
+
+    style Start fill:#81c784
+    style Deploy fill:#64b5f6
+    style Scale fill:#ffb74d
+    style Monitor fill:#4db6ac
+    style Shutdown fill:#ff8a65
+    style Destroy fill:#e57373
+        </div>
+    </div>
+
+    <div class="info-box">
+        <h3>🚀 Quick Commands</h3>
+        <ul>
+            <li><strong>Launch cluster:</strong> <code>./scripts/gke-launch.sh</code></li>
+            <li><strong>Deploy app:</strong> <code>kubectl apply -f apps/my-app/</code></li>
+            <li><strong>Check nodes:</strong> <code>kubectl get nodes</code></li>
+            <li><strong>Check pods:</strong> <code>kubectl get pods -A</code></li>
+            <li><strong>Scale down:</strong> <code>./scripts/gke-shutdown.sh</code></li>
+            <li><strong>Destroy cluster:</strong> <code>cd terraform && terraform destroy</code></li>
+        </ul>
+    </div>
+
+    <footer style="text-align: center; margin-top: 40px; padding: 20px; color: #666;">
+        <p>📚 For more information, see <code>terraform/README.md</code> and <code>RUNBOOK.md</code></p>
+        <p>Generated for <strong>dgbi-projects</strong> GKE cluster setup</p>
+    </footer>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>

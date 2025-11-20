@@ -1,0 +1,230 @@
+# Kyverno policies to enforce APP_DEVELOPER_GUIDE.md rules
+# Install Kyverno: kubectl apply -f https://github.com/kyverno/kyverno/releases/download/v1.11.0/install.yaml
+# Apply policies: kubectl apply -f kyverno-policies.yaml
+#
+# These policies run at admission time (when resources are created/updated)
+# and will block non-compliant resources automatically.
+
+---
+# 1. Require resource requests and limits (for autoscaling)
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-resources
+  annotations:
+    policies.kyverno.io/title: Require Resource Requests and Limits
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Resource requests and limits are required for autoscaling and proper scheduling.
+      See APP_DEVELOPER_GUIDE.md section 4.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+  - name: check-container-resources
+    match:
+      any:
+      - resources:
+          kinds:
+          - Deployment
+          - StatefulSet
+          - DaemonSet
+          - Job
+          - CronJob
+    validate:
+      message: "All containers must have CPU and memory requests and limits defined"
+      pattern:
+        spec:
+          template:
+            spec:
+              containers:
+              - resources:
+                  requests:
+                    memory: "?*"
+                    cpu: "?*"
+                  limits:
+                    memory: "?*"
+                    cpu: "?*"
+
+---
+# 2. Block imagePullPolicy: Never (platform-specific)
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: block-image-pull-policy-never
+  annotations:
+    policies.kyverno.io/title: Block imagePullPolicy Never
+    policies.kyverno.io/category: Platform Independence
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      imagePullPolicy: Never only works with local images (kind/minikube).
+      Use IfNotPresent or Always with images in a registry.
+      See APP_DEVELOPER_GUIDE.md section 1.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+  - name: check-image-pull-policy
+    match:
+      any:
+      - resources:
+          kinds:
+          - Deployment
+          - StatefulSet
+          - DaemonSet
+          - Job
+          - CronJob
+          - Pod
+    validate:
+      message: "imagePullPolicy: Never is not allowed. Use 'IfNotPresent' or 'Always' and push images to a registry."
+      pattern:
+        spec:
+          =(template):
+            spec:
+              containers:
+              - name: "*"
+                imagePullPolicy: "!Never"
+
+---
+# 3. Block hostPath volumes (not portable)
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: block-host-path
+  annotations:
+    policies.kyverno.io/title: Block hostPath Volumes
+    policies.kyverno.io/category: Platform Independence
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      hostPath volumes are platform-specific. Use PersistentVolumeClaims instead.
+      See APP_DEVELOPER_GUIDE.md section 3.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+  - name: check-host-path
+    match:
+      any:
+      - resources:
+          kinds:
+          - Deployment
+          - StatefulSet
+          - DaemonSet
+          - Job
+          - CronJob
+          - Pod
+    validate:
+      message: "hostPath volumes are not allowed. Use PersistentVolumeClaims for portable storage."
+      pattern:
+        spec:
+          =(template):
+            spec:
+              =(volumes):
+              - X(hostPath): "null"
+
+---
+# 4. Block app creation of StorageClass (infrastructure resource)
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: block-storageclass-creation
+  annotations:
+    policies.kyverno.io/title: Block StorageClass Creation by Apps
+    policies.kyverno.io/category: Platform Independence
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      StorageClasses are infrastructure resources with platform-specific provisioners.
+      Apps should use PVCs that reference infrastructure-provided StorageClasses.
+      See APP_DEVELOPER_GUIDE.md section 3.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+  - name: deny-storageclass
+    match:
+      any:
+      - resources:
+          kinds:
+          - StorageClass
+    exclude:
+      any:
+      # Allow infrastructure team (modify this to match your setup)
+      - subjects:
+        - kind: ServiceAccount
+          name: infrastructure-admin
+          namespace: kube-system
+      - subjects:
+        - kind: User
+          name: kubernetes-admin  # Cluster admin
+    validate:
+      message: "Apps cannot create StorageClasses. Request a StorageClass from your infrastructure team."
+      deny: {}
+
+---
+# 5. Require ARM64 tolerations (multi-arch support)
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: add-arm64-toleration
+  annotations:
+    policies.kyverno.io/title: Add ARM64 Toleration
+    policies.kyverno.io/category: Platform Independence
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Automatically adds ARM64 tolerations to make apps portable across architectures.
+      See APP_DEVELOPER_GUIDE.md section 2.
+spec:
+  background: false
+  rules:
+  - name: add-toleration
+    match:
+      any:
+      - resources:
+          kinds:
+          - Deployment
+          - StatefulSet
+          - DaemonSet
+          - Job
+          - CronJob
+    mutate:
+      patchStrategicMerge:
+        spec:
+          template:
+            spec:
+              tolerations:
+              - key: "kubernetes.io/arch"
+                operator: "Equal"
+                value: "arm64"
+                effect: "NoSchedule"
+
+---
+# 6. Warn about hardcoded ingress class (optional, audit mode)
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: warn-hardcoded-ingress-class
+  annotations:
+    policies.kyverno.io/title: Warn About Hardcoded Ingress Class
+    policies.kyverno.io/category: Platform Independence
+    policies.kyverno.io/severity: low
+    policies.kyverno.io/description: >-
+      Hardcoded ingressClassName may not be platform-independent.
+      Consider making it configurable.
+      See APP_DEVELOPER_GUIDE.md section 6.
+spec:
+  validationFailureAction: Audit  # Just warn, don't block
+  background: true
+  rules:
+  - name: check-ingress-class
+    match:
+      any:
+      - resources:
+          kinds:
+          - Ingress
+    validate:
+      message: "Consider making ingressClassName configurable for platform independence"
+      pattern:
+        spec:
+          # This is just a reminder, not enforced
+          ingressClassName: "*"

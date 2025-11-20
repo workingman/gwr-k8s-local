@@ -1,0 +1,19 @@
+# Save as cpu-hog.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cpu-hog
+  namespace: practice
+spec:
+  containers:
+  - name: stress
+    image: polinux/stress
+    args: ["stress", "--cpu", "2"]
+    resources:
+      requests:
+        cpu: 51m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 128Mi
+
